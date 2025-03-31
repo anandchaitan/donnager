@@ -1,10 +1,10 @@
 class Api::V1::AuthController < ApplicationController
-    skip_before_action :authorize_request, only: [:sign_up, :sign_in, :forgot_password]
+    skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :forgot_password]
   
     def sign_up
       user = User.new(user_params)
       if user.save
-        UserMailerJob.perform_later(user)
+        UserMailer.verification_email(user).deliver_now
         render json: { message: 'User sign up successfully. Please verify your email.' }, status: :created
       else
         render json: { errors: user.errors.full_messages }, status: :unprocessable_entity
@@ -14,7 +14,7 @@ class Api::V1::AuthController < ApplicationController
     def verify_email
       user = User.find_by(verification_token: params[:token])
       if user&.verify_email!(params[:token])
-        render json: { message: 'Email verified successfully!' }, status: :ok
+        render json: { message: 'Email verified successfully! You can now sign in.' }, status: :ok
       else
         render json: { error: 'Invalid or expired verification link.' }, status: :unprocessable_entity
       end
