@@ -10,6 +10,7 @@ Rails.application.routes.draw do
   namespace :api do
     namespace :v1 do
       post 'sign_up', to: 'auth#sign_up'
+      get '/verify_email', to: 'auth#verify_email'
       post 'sign_in', to: 'auth#sign_in'
       post 'forgot_password', to: 'auth#forgot_password'
  
