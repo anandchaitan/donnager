@@ -7,14 +7,11 @@ Rails.application.routes.draw do
 
   # Defines the root path route ("/")
   # root "posts#index"
-
-
   namespace :api do
     namespace :v1 do
-      resources :users, only: [:index]
+      post 'sign_up', to: 'auth#sign_up'
+      post 'sign_in', to: 'auth#sign_in'
+      post 'forgot_password', to: 'auth#forgot_password'
     end
-  end
-
-
-
+  end  
 end

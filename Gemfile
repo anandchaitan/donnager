@@ -40,4 +40,5 @@ group :development, :test do
   gem "rubocop-rails-omakase", require: false
 end
 
-
+gem 'bcrypt'  # For password hashing
+gem 'jwt'     # For generating JWT tokens
