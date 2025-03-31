@@ -12,6 +12,13 @@ Rails.application.routes.draw do
       post 'sign_up', to: 'auth#sign_up'
       post 'sign_in', to: 'auth#sign_in'
       post 'forgot_password', to: 'auth#forgot_password'
+ 
+      post '/wizard/step1', to: 'wizard#step1'
+      post '/wizard/step2', to: 'wizard#step2'
+      post '/wizard/step3', to: 'wizard#step3'
+      post '/wizard/step4', to: 'wizard#step4'
+      get '/wizard/current_step', to: 'wizard#current_step'    
     end
-  end  
+  end
+
 end
