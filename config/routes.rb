@@ -11,10 +11,12 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
-      resources :users, only: [:index]
+      post '/wizard/step1', to: 'wizard#step1'
+      post '/wizard/step2', to: 'wizard#step2'
+      post '/wizard/step3', to: 'wizard#step3'
+      post '/wizard/step4', to: 'wizard#step4'
+      get '/wizard/current_step', to: 'wizard#current_step'    
     end
   end
-
-
 
 end
