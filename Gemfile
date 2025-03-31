@@ -44,3 +44,4 @@ end
 gem 'bcrypt'  # For password hashing
 gem 'jwt'     # For generating JWT tokens
 gem 'sidekiq'
+gem 'rack-cors'
