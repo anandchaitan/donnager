@@ -12,7 +12,8 @@ Rails.application.routes.draw do
       post 'sign_up', to: 'auth#sign_up'
       get '/verify_email', to: 'auth#verify_email'
       post 'sign_in', to: 'auth#sign_in'
-      post 'forgot_password', to: 'auth#forgot_password' 
+      post 'forgot_password', to: 'auth#forgot_password'
+      post 'resend_verification_email', to: 'auth#resend_verification_email'
     end
   end
 end
