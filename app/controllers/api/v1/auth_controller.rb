@@ -14,6 +14,7 @@ class Api::V1::AuthController < ApplicationController
   def verify_email
     user = User.find_by(verification_token: params[:token])
     if user&.verify_email!(params[:token])
+      user.update(email_verified: true)
       render json: { message: 'Email verified successfully! You can now sign in.' , status_code: 200}, status: :ok
     else
       render json: { error: 'Invalid or expired verification link.', status_code: 400 }, status: :unprocessable_entity
@@ -22,14 +23,19 @@ class Api::V1::AuthController < ApplicationController
 
   def sign_in
     user = User.find_by(email: params[:email])
+  
     if user&.authenticate(params[:password])
-      token = JsonWebToken.encode(user_id: user.id)
-      render json: { token: token, user: user, status_code: 200 }, status: :ok
+      if user.email_verified
+        token = JsonWebToken.encode(user_id: user.id)
+        render json: { token: token, user: user, status_code: 200 }, status: :ok
+      else
+        render json: { error: 'Email is not verified. Please verify your email.', status_code: 401 }, status: :unauthorized
+      end
     else
-      render json: { error: 'Invalid email or password' , status_code: 400 }, status: :unauthorized
+      render json: { error: 'Invalid email or password', status_code: 400 }, status: :unauthorized
     end
-  end
-
+  end  
+  
   def forgot_password
     user = User.find_by(email: params[:email])
     if user
@@ -44,6 +50,6 @@ class Api::V1::AuthController < ApplicationController
   private
 
   def user_params
-    params.require(:user).permit(:email, :password, :password_confirmation)
+    params.permit(:email, :password, :password_confirmation, :email_verified)
   end
 end
