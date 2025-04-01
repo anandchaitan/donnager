@@ -1,5 +1,6 @@
 class Api::V1::AuthController < ApplicationController
-  skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :forgot_password]
+  before_action :authorize_request, except: [:sign_up, :verify_email, :sign_in, :forgot_password, :resend_verification_email]
+
 
   def sign_up
     user = User.new(user_params)
@@ -29,7 +30,7 @@ class Api::V1::AuthController < ApplicationController
         token = JsonWebToken.encode(user_id: user.id)
         render json: { token: token, user: user, status_code: 200 }, status: :ok
       else
-        render json: { error: 'Email is not verified. Please verify your email.', status_code: 401 }, status: :unauthorized
+        render json: { error: 'Email is not verified. Please verify your email.', status_code: 400 }, status: :unauthorized
       end
     else
       render json: { error: 'Invalid email or password', status_code: 400 }, status: :unauthorized
@@ -43,7 +44,23 @@ class Api::V1::AuthController < ApplicationController
       user.update(password: new_password)
       render json: { message: 'A new password has been generated', new_password: new_password, status_code: 200 }, status: :ok
     else
-      render json: { error: 'Email not found' , status_code: 401 }, status: :not_found
+      render json: { error: 'Email not found' , status_code: 400 }, status: :not_found
+    end
+  end
+
+  def resend_verification_email
+    user = User.find_by(email: params[:email])
+
+    if user
+      if user.email_verified
+        render json: { error: 'Email already verified', status_code: 400 }, status: :bad_request
+      else
+        user.update(verification_token: SecureRandom.hex(10))
+        UserMailer.verification_email(user).deliver_now
+        render json: { message: 'Verification email resent successfully. Please check your inbox.', status_code: 200 }, status: :ok
+      end
+    else
+      render json: { error: 'Email not found', status_code: 404 }, status: :not_found
     end
   end
 

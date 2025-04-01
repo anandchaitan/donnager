@@ -1,13 +1,13 @@
 class ApplicationController < ActionController::API
-    before_action :authorize_request
-  
-    def authorize_request
-      header = request.headers['Authorization']
-      token = header.split(' ').last if header
-      decoded = JsonWebToken.decode(token)
-      @current_user = User.find_by(id: decoded[:user_id]) if decoded
-  
-      render json: { error: 'Unauthorized' }, status: :unauthorized unless @current_user
+  before_action :authorize_request, except: [:sign_up, :verify_email, :sign_in, :forgot_password, :resend_verification_email]
+
+  def authorize_request
+    header = request.headers['Authorization']
+    token = header.split(' ').last if header
+    decoded = JsonWebToken.decode(token)
+    if decoded
+      @current_user = User.find_by(id: decoded[:user_id])
     end
+    render json: { error: 'Unauthorized' }, status: :unauthorized unless @current_user
   end
-  
+end
