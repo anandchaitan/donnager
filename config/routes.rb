@@ -14,6 +14,8 @@ Rails.application.routes.draw do
       post 'sign_in', to: 'auth#sign_in'
       post 'forgot_password', to: 'auth#forgot_password'
       post 'resend_verification_email', to: 'auth#resend_verification_email'
+      post 'reset_password', to: 'auth#reset_password'
+      post 'check_reset_token', to: 'auth#check_reset_token'
     end
   end
 end

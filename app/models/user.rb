@@ -12,6 +12,5 @@ class User < ApplicationRecord
     return false if self.verification_token != token
     update(email_verified: true, verification_token: nil)
   end
-
 end
   
