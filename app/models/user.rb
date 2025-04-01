@@ -3,6 +3,7 @@ class User < ApplicationRecord
   validates :email, presence: true, uniqueness: true
   before_create :generate_verification_token
 
+  has_many :companies
 
   def generate_verification_token
     self.verification_token = SecureRandom.hex(10) if verification_token.blank?
