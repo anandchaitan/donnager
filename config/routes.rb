@@ -16,6 +16,7 @@ Rails.application.routes.draw do
       post 'resend_verification_email', to: 'auth#resend_verification_email'
       post 'reset_password', to: 'auth#reset_password'
       post 'check_reset_token', to: 'auth#check_reset_token'
+      resources :companies, only: [:create, :update]
     end
   end
 end

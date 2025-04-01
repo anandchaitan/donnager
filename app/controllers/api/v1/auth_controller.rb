@@ -28,7 +28,7 @@ class Api::V1::AuthController < ApplicationController
     if user&.authenticate(params[:password])
       if user.email_verified
         token = JsonWebToken.encode(user_id: user.id)
-        render json: { token: token, user: user, status_code: 200 }, status: :ok
+        render json: { token: token, user: ::UserSerializer.new(user), status_code: 200 }, status: :ok
       else
         render json: { error: 'Email is not verified. Please verify your email.', status_code: 400 }, status: :unauthorized
       end
