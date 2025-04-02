@@ -10,7 +10,7 @@ class Api::V1::PasswordsController < ApplicationController
       UserMailer.password_reset_email(user, reset_token).deliver_now
       render json: { message: 'Password reset link has been sent to your email.', status_code: 200 }, status: :ok
     else
-      render json: { error: 'Email not found', status_code: 400 }, status: :not_found
+      render json: { error: 'Email not found', status_code: 404 }, status: :not_found
     end
   end
   
@@ -31,10 +31,10 @@ class Api::V1::PasswordsController < ApplicationController
       if user.update(password: params[:password])
         render json: { message: 'Password has been successfully reset.', status_code: 200 }, status: :ok
       else
-        render json: { error: 'Password reset failed. Please try again.', status_code: 400 }, status: :unprocessable_entity
+        render json: { error: 'Password reset failed. Please try again.', status_code: 400 }, status: :bad_request
       end
     else
-      render json: { error: 'Invalid or expired token.', status_code: 400 }, status: :unprocessable_entity
+      render json: { error: 'Invalid or expired token.', status_code: 400 }, status: :bad_request
     end
   end  
 end
