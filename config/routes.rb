@@ -16,6 +16,8 @@ Rails.application.routes.draw do
       post 'check_reset_token', to: 'passwords#check_reset_token'
 
       resources :companies, only: [:create, :update]
+      post 'check_reset_token', to: 'passwords#check_reset_token'
+      get 'fetch_all_data', to: 'companies#fetch_all_data'
     end
   end
 end

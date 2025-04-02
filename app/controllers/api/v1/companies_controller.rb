@@ -1,10 +1,11 @@
 class Api::V1::CompaniesController < ApplicationController
+
   def create
     company = Company.new(company_params)
     if company.save
       render json: { message: 'Company created successfully', company: CompanySerializer.new(company), status_code: 200 }, status: :created
     else
-      render json: { errors: company.errors.full_messages, status_code: 400 }, status: :unprocessable_entity
+      render json: { errors: company.errors.full_messages, status_code: 400 }, status: :bad_request
     end
   end
 
@@ -13,19 +14,22 @@ class Api::V1::CompaniesController < ApplicationController
     if company.update(company_params)
       render json: { message: 'Company updated successfully', company: CompanySerializer.new(company), status_code: 200 }, status: :ok
     else
-      render json: { errors: company.errors.full_messages, status_code: 400 }, status: :unprocessable_entity
+      render json: { errors: company.errors.full_messages, status_code: 400 }, status: :bad_request
     end
   rescue ActiveRecord::RecordNotFound
     render json: { error: 'Company not found', status_code: 404 }, status: :not_found
   end
 
-  def fetch_metadata
-    industries = Industry.all.pluck(:name)
-    key_problems = KeyProblem.all.pluck(:name)
+  def fetch_all_data
+    industries = Industry.includes(:key_problems).select(:id, :name)
+    personalization_tones = PersonalizationTone.includes(:custom_tones).select(:id, :name)
     
+    formatted_industries = ActiveModel::SerializableResource.new(industries, each_serializer: IndustrySerializer).as_json
+    formatted_tones = ActiveModel::SerializableResource.new(personalization_tones, each_serializer: PersonalizationToneSerializer).as_json
+      
     render json: {
-      industries: industries,
-      key_problems: key_problems,
+      industries: formatted_industries,
+      personalization_tones: formatted_tones,
       status_code: 200
     }, status: :ok
   rescue StandardError => e
@@ -37,7 +41,7 @@ class Api::V1::CompaniesController < ApplicationController
     if industry.save
       render json: { message: 'Industry created successfully', industry: industry.name, status_code: 200 }, status: :created
     else
-      render json: { errors: industry.errors.full_messages, status_code: 400 }, status: :unprocessable_entity
+      render json: { errors: industry.errors.full_messages, status_code: 400 }, status: :bad_request
     end
   end
 
@@ -46,7 +50,7 @@ class Api::V1::CompaniesController < ApplicationController
     if key_problem.save
       render json: { message: 'Key Problem created successfully', key_problem: key_problem.name, status_code: 200 }, status: :created
     else
-      render json: { errors: key_problem.errors.full_messages, status_code: 400 }, status: :unprocessable_entity
+      render json: { errors: key_problem.errors.full_messages, status_code: 400 }, status: :bad_request
     end
   end
 

@@ -4,12 +4,12 @@ class CreateCompanies < ActiveRecord::Migration[7.2]
       t.string :name
       t.string :website
       t.string :location
-      t.string :industry
-      t.string :key_problem
-      t.integer :personalizations_count
-      t.integer :personalization_tone
-      t.integer :custom_tone
+      t.references :industry, null: false, foreign_key: true
+      t.references :key_problem, null: false, foreign_key: true
+      t.references :personalization_tone, null: false, foreign_key: true
+      t.references :custom_tone, null: false, foreign_key: true
       t.references :user, null: false, foreign_key: true
+      t.integer :personalizations_count, default: 0
 
       t.timestamps
     end

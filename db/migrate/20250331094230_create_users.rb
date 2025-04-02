@@ -5,7 +5,9 @@ class CreateUsers < ActiveRecord::Migration[7.2]
       t.string :password_digest
       t.string :reset_password_token
       t.datetime :reset_password_sent_at
-
+      t.boolean :email_verified, default: false
+      t.string :verification_token
+      t.boolean :is_onboarded, default: false
       t.timestamps
     end
   end
