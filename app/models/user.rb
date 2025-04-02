@@ -1,5 +1,5 @@
 class User < ApplicationRecord
-  has_secure_password # Enables bcrypt for password hashing
+  has_secure_password
   validates :email, presence: true, uniqueness: true
   before_create :generate_verification_token
 
@@ -12,6 +12,11 @@ class User < ApplicationRecord
   def verify_email!(token)
     return false if self.verification_token != token
     update(email_verified: true, verification_token: nil)
+  end
+
+  def verify_reset_token!(token)
+    return false if self.reset_password_token != token || reset_password_sent_at < 2.hours.ago
+    update(reset_password_token: nil)
   end
 end
   

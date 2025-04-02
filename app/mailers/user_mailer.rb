@@ -3,13 +3,13 @@ class UserMailer < ApplicationMailer
 
   def verification_email(user)
     @user = user
-    @verification_link = "http://localhost:3000/api/v1/verify_email?token=#{@user.verification_token}"
+    @verification_link = "http://localhost:3000/token=#{@user.verification_token}"
     mail(to: @user.email, subject: 'Verify Your Email')
   end
 
-  def password_reset_email(user, reset_password_url)
+  def password_reset_email(user, reset_token)
     @user = user
-    @reset_password_url = reset_password_url
-    mail(to: @user.email, subject: 'Password Reset Request')
+    @reset_password_link = "http://localhost:3000/reset_password?token=#{reset_token}"
+    mail(to: @user.email, subject: 'Reset Your Password')
   end
 end
