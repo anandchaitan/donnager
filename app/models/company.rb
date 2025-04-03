@@ -1,6 +1,9 @@
 class Company < ApplicationRecord
   validates :name, :website, :industry, presence: true
+  
   belongs_to :user
   belongs_to :industry
-  has_many :personalization_tone
+  belongs_to :key_problem
+  belongs_to :personalization_tone
+  belongs_to :custom_tone
 end
