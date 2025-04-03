@@ -20,9 +20,30 @@ class Api::V1::CompaniesController < ApplicationController
     render json: { error: 'Company not found', status_code: 404 }, status: :not_found
   end
 
+  def edit
+    industries = Industry.select(:id, :name)
+    personalization_tones = PersonalizationTone.select(:id, :name)
+    formatted_industries = ActiveModel::SerializableResource.new(industries, each_serializer: IndustrySerializer).as_json
+    formatted_tones = ActiveModel::SerializableResource.new(personalization_tones, each_serializer: PersonalizationToneSerializer).as_json
+    company = Company.find(params[:id])
+    render json: { company: CompanySerializer.new(company), status_code: 200 }, status: :ok
+  rescue ActiveRecord::RecordNotFound
+    render json: { error: 'Company not found', status_code: 404 }, status: :not_found
+  end
+
+
+  def show
+    company = Company.find(params[:id])
+    render json: { company: CompanySerializer.new(company), status_code: 200 }, status: :ok
+  rescue ActiveRecord::RecordNotFound
+    render json: { error: 'Company not found', status_code: 404 }, status: :not_found
+  end
+
   def fetch_all_data
-    industries = Industry.includes(:key_problems).select(:id, :name)
-    personalization_tones = PersonalizationTone.includes(:custom_tones).select(:id, :name)
+    industries = Industry.select(:id, :name)
+    personalization_tones = PersonalizationTone.select(:id, :name)
+    # industries = Industry.includes(:key_problems).select(:id, :name)
+    # personalization_tones = PersonalizationTone.includes(:custom_tones).select(:id, :name)
     
     formatted_industries = ActiveModel::SerializableResource.new(industries, each_serializer: IndustrySerializer).as_json
     formatted_tones = ActiveModel::SerializableResource.new(personalization_tones, each_serializer: PersonalizationToneSerializer).as_json
@@ -65,6 +86,7 @@ class Api::V1::CompaniesController < ApplicationController
   end
   
   def company_params
-    params.require(:company).permit(:name, :website, :location, :industry, :key_problem, :personalizations_count, :personalization_tone, :custom_tone, :user_id)
+    # Permit required company parameters
+    params.require(:company).permit(:name, :website, :location, :industry_id, :key_problem_id, :personalizations_count, :personalization_tone_id, :custom_tone_id, :user_id)
   end
 end
