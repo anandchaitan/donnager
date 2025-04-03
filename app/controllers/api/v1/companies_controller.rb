@@ -30,19 +30,27 @@ class Api::V1::CompaniesController < ApplicationController
   end
 
   def fetch_all_data
-    industries = Industry.includes(:key_problems).select(:id, :name)
-    personalization_tones = PersonalizationTone.includes(:custom_tones).select(:id, :name)
-    formatted_industries = ActiveModel::SerializableResource.new(industries, each_serializer: IndustrySerializer).as_json
-    formatted_tones = ActiveModel::SerializableResource.new(personalization_tones, each_serializer: PersonalizationToneSerializer).as_json
+    industries = Industry.select(:id, :name)
+    key_problem = KeyProblem.select(:id, :name)
+    personalization_tones = PersonalizationTone.select(:id, :name)
+    custom_tones = CustomTone.select(:id, :name)
+    # industries = Industry.includes(:key_problems).select(:id, :name)
+    # personalization_tones = PersonalizationTone.includes(:custom_tones).select(:id, :name)
+    
+    # formatted_industries = ActiveModel::SerializableResource.new(industries, each_serializer: IndustrySerializer).as_json
+    # formatted_tones = ActiveModel::SerializableResource.new(personalization_tones, each_serializer: PersonalizationToneSerializer).as_json
       
     render json: {
-      industries: formatted_industries,
-      personalization_tones: formatted_tones,
+      industries: industries,
+      key_problem: key_problem,
+      personalization_tones: personalization_tones,
+      custom_tones: custom_tones,
       status_code: 200
     }, status: :ok
   rescue StandardError => e
     render json: { error: e.message, status_code: 500 }, status: :internal_server_error
   end
+
 
   def create_industry
     industry = Industry.new(industry_params)
