@@ -30,11 +30,8 @@ class Api::V1::CompaniesController < ApplicationController
   end
 
   def fetch_all_data
-    industries = Industry.select(:id, :name)
-    personalization_tones = PersonalizationTone.select(:id, :name)
-    # industries = Industry.includes(:key_problems).select(:id, :name)
-    # personalization_tones = PersonalizationTone.includes(:custom_tones).select(:id, :name)
-    
+    industries = Industry.includes(:key_problems).select(:id, :name)
+    personalization_tones = PersonalizationTone.includes(:custom_tones).select(:id, :name)
     formatted_industries = ActiveModel::SerializableResource.new(industries, each_serializer: IndustrySerializer).as_json
     formatted_tones = ActiveModel::SerializableResource.new(personalization_tones, each_serializer: PersonalizationToneSerializer).as_json
       
