@@ -1,4 +1,6 @@
 class Api::V1::CompaniesController < ApplicationController
+  before_action :authorize_request
+  before_action :set_user, only: [:create, :update]
 
   def create
     company = Company.new(company_params)
@@ -65,6 +67,11 @@ class Api::V1::CompaniesController < ApplicationController
 
   private
 
+  def set_user
+    user_id = @current_user.id
+    params[:company].merge!(user_id: user_id)
+  end
+
   def industry_params
     params.require(:industry).permit(:name)
   end
@@ -74,7 +81,6 @@ class Api::V1::CompaniesController < ApplicationController
   end
   
   def company_params
-    # Permit required company parameters
     params.require(:company).permit(:name, :website, :location, :industry_id, :key_problem_id, :personalizations_count, :personalization_tone_id, :custom_tone_id, :user_id)
   end
 end
