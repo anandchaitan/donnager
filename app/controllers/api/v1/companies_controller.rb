@@ -20,18 +20,6 @@ class Api::V1::CompaniesController < ApplicationController
     render json: { error: 'Company not found', status_code: 404 }, status: :not_found
   end
 
-  def edit
-    industries = Industry.select(:id, :name)
-    personalization_tones = PersonalizationTone.select(:id, :name)
-    formatted_industries = ActiveModel::SerializableResource.new(industries, each_serializer: IndustrySerializer).as_json
-    formatted_tones = ActiveModel::SerializableResource.new(personalization_tones, each_serializer: PersonalizationToneSerializer).as_json
-    company = Company.find(params[:id])
-    render json: { company: CompanySerializer.new(company), status_code: 200 }, status: :ok
-  rescue ActiveRecord::RecordNotFound
-    render json: { error: 'Company not found', status_code: 404 }, status: :not_found
-  end
-
-
   def show
     company = Company.find(params[:id])
     render json: { company: CompanySerializer.new(company), status_code: 200 }, status: :ok
