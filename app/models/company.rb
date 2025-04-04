@@ -6,4 +6,6 @@ class Company < ApplicationRecord
   belongs_to :key_problem
   belongs_to :personalization_tone
   belongs_to :custom_tone
+  belongs_to :personalization_intro
+  has_many :priority_rankings, dependent: :destroy
 end

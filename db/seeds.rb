@@ -13,6 +13,9 @@ industries_data.each do |industry_data|
   end
 end
 
+puts "✅ Seed industries_data inserted successfully!"
+
+
 # Seed Personalization Tones with Custom Tones
 personalization_tones_data = [
   { name: "Professional", custom_tones: ["Corporate", "Formal"] },
@@ -28,4 +31,29 @@ personalization_tones_data.each do |tone_data|
   end
 end
 
-puts "✅ Seed data inserted successfully!"
+puts "✅ Seed personalization_tones_data inserted successfully!"
+
+# db/seeds.rb
+
+(1..7).each do |i|
+  PersonalizationIntro.find_or_create_by(count: i) do |intro|
+    intro.name = "Intro #{i}"
+  end
+end
+
+puts "✅ Ensured PersonalizationIntro records exist with counts 1 to 7"
+
+
+# company = Company.find(1)
+
+# rankings = [
+#   { name: "LinkedIn Profile", weightage: 25 },
+#   { name: "Certification", weightage: 20 },
+#   { name: "Recommendation", weightage: 15 },
+#   { name: "Repost", weightage: 10 },
+#   { name: "Skills", weightage: 30 }
+# ]
+
+# rankings.each do |r|
+#   PriorityRanking.create!(name: r[:name], weightage: r[:weightage], company: company)
+# end

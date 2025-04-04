@@ -9,8 +9,7 @@ class CreateCompanies < ActiveRecord::Migration[7.2]
       t.references :personalization_tone, null: false, foreign_key: true
       t.references :custom_tone, null: false, foreign_key: true
       t.references :user, null: false, foreign_key: true
-      t.integer :personalizations_count, default: 0
-
+      t.references :personalization_intro, null: false, foreign_key: true
       t.timestamps
     end
   end
