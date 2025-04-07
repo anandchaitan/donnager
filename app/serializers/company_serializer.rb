@@ -1,6 +1,12 @@
 class CompanySerializer < ActiveModel::Serializer
-  attributes :id, :name, :website, :location, :industry_id,
-             :industry_key_problem, :personalization_tone_id,
-             :personalization_intro_id, :user_id
+  attributes :id, :name, :website, :location, :personalization_count, :key_problem
+
+  has_many :industry, serializer: IndustrySerializer
+  has_many :personalization_tone, serializer: PersonalizationToneSerializer
+
+  has_many :personalization_limits, serializer: PersonalizationLimitSerializer
+
+  has_many :custom_tones, serializer: CustomToneSerializer
+  has_many :priority_rankings, serializer: PriorityRankingSerializer
 end
 

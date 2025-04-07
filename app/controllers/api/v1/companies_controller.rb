@@ -31,22 +31,12 @@ class Api::V1::CompaniesController < ApplicationController
   end
 
   def show
-    intro = @company.personalization_intro
-  
-    personalization_limits = if intro.present?
-      @company.personalization_limits.where(personalization_intro_id: intro.id)
-    else
-      []
-    end
+    
+    # Get company with all associations
+    @company = Company.find(params[:id])
   
     render json: {
       company: CompanySerializer.new(@company),
-      industry: IndustrySerializer.new(@company.industry),
-      personalization_tone: PersonalizationToneSerializer.new(@company.personalization_tone),
-      personalization_intro: PersonalizationIntroSerializer.new(@company.personalization_intro),
-      personalization_limits: personalization_limits.map { |limit| PersonalizationLimitSerializer.new(limit) },
-      custom_tones: @company.custom_tones.map { |ct| CustomToneSerializer.new(ct) },
-      priority_rankings: @company.priority_rankings.map { |pr| PriorityRankingSerializer.new(pr) },
       status_code: 200
     }, status: :ok
   end
@@ -59,7 +49,6 @@ class Api::V1::CompaniesController < ApplicationController
     render json: {
       industries: ActiveModelSerializers::SerializableResource.new(industries, each_serializer: IndustrySerializer),
       personalization_tones: ActiveModelSerializers::SerializableResource.new(personalization_tones, each_serializer: PersonalizationToneSerializer),
-      personalization_intro: ActiveModelSerializers::SerializableResource.new(personalization_intro, each_serializer: PersonalizationIntroSerializer),
       status_code: 200
     }, status: :ok
   rescue StandardError => e
@@ -142,15 +131,11 @@ class Api::V1::CompaniesController < ApplicationController
       :website,
       :location,
       :industry_id,
-      :industry_key_problem,
-      :user_id,
+      :key_problem,
+      :personalization_count,
       :personalization_tone_id,
-      :personalization_intro_id,
-      personalization_intro_attributes: [:id, :name],
-      personalization_tone_attributes: [:id, :name],
-      custom_tones_attributes: [:id, :name],
-      personalization_limits_attributes: [:id, :name, :character_limit, :personalization_intro_id],
-      priority_rankings_attributes: [:id, :name, :weightage]
-    )
+      :user_id,
+      custom_tone_ids: []
+      )
   end
 end

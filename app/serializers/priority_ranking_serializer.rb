@@ -1,3 +1,3 @@
 class PriorityRankingSerializer < ActiveModel::Serializer
-  attributes :id, :name, :weightage
+  attributes :id, :name
 end

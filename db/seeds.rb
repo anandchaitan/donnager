@@ -28,56 +28,39 @@ end
 puts "✅ Seeded personalization tones successfully!"
 
 
-# ✅ Seed PersonalizationIntros
-(1..7).each do |i|
-  PersonalizationIntro.find_or_create_by(count: i) do |intro|
-    intro.name = "Intro #{i}"
+
+PersonalizationTone.all.each do |personalization_tone|
+  custom_tones = case personalization_tone.name
+  when "Professional"
+    ["Corporate", "Formal", "Business"]
+  when "Casual" 
+    ["Friendly", "Relaxed", "Conversational"]
+  when "Empathetic"
+    ["Caring", "Understanding", "Supportive"] 
+  when "Persuasive"
+    ["Compelling", "Confident", "Assertive"]
   end
-end
 
-puts "✅ Ensured PersonalizationIntro records exist with counts 1 to 7"
-
-
-personalization_tone = PersonalizationTone.first
-
-if personalization_tone.present?
-  custom_tone_names = ["Corporate", "Formal", "Friendly", "Conversational"]
-
-  custom_tone_names.each do |ct|
+  custom_tones.each do |ct|
     CustomTone.find_or_create_by!(
       name: ct,
       personalization_tone: personalization_tone
     )
   end
-
-  puts "✅ Seeded custom tones without company"
-else
-  puts "⚠️ No personalization tone found! Skipping custom tones creation."
 end
 
+puts "✅ Seeded custom tones without company"
 
+priority_rankings = [
+  { name: 'LinkedIn Profile'},
+  { name: 'Certification' },
+  { name: 'Recommendation'},
+  { name: 'Repost' },
+  { name: 'Skills'}
+]
 
+priority_rankings.each do |ranking|
+  PriorityRanking.find_or_create_by!(name: ranking[:name])
+end
 
-# # ✅ Seed Priority Rankings for the First Company
-# if company.present?
-#   priority_rankings = [
-#     { name: 'LinkedIn Profile', weightage: 25 },
-#     { name: 'Certification', weightage: 20 },
-#     { name: 'Recommendation', weightage: 15 },
-#     { name: 'Repost', weightage: 10 },
-#     { name: 'Skills', weightage: 30 }
-#   ]
-
-#   priority_rankings.each do |ranking|
-#     PriorityRanking.find_or_create_by!(
-#       name: ranking[:name],
-#       company: company
-#     ) do |pr|
-#       pr.weightage = ranking[:weightage]
-#     end
-#   end
-
-#   puts "✅ Seeded priority rankings for company ID #{company.id}"
-# else
-#   puts "⚠️ No company found! Skipping priority rankings creation."
-# end
+puts "✅ Seeded priority rankings"

@@ -1,0 +1,9 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  comapny: one
+  custom_tone: one
+
+two:
+  comapny: two
+  custom_tone: two
