@@ -1,6 +1,14 @@
+# == Schema Information
+#
+# Table name: industries
+#
+#  id         :bigint           not null, primary key
+#  name       :string
+#  created_at :datetime         not null
+#  updated_at :datetime         not null
+#
 class Industry < ApplicationRecord
-	has_many :key_problems, dependent: :destroy
-	has_many :companies, dependent: :destroy
+	has_many :companies
 	validates :name, presence: true, uniqueness: true
 end
   

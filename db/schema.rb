@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_04_04_092648) do
+ActiveRecord::Schema[7.2].define(version: 2025_04_04_092649) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -18,17 +18,14 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_04_092648) do
     t.string "name"
     t.string "website"
     t.string "location"
+    t.string "industry_key_problem"
     t.bigint "industry_id", null: false
-    t.bigint "key_problem_id", null: false
     t.bigint "personalization_tone_id", null: false
-    t.bigint "custom_tone_id", null: false
     t.bigint "user_id", null: false
     t.bigint "personalization_intro_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["custom_tone_id"], name: "index_companies_on_custom_tone_id"
     t.index ["industry_id"], name: "index_companies_on_industry_id"
-    t.index ["key_problem_id"], name: "index_companies_on_key_problem_id"
     t.index ["personalization_intro_id"], name: "index_companies_on_personalization_intro_id"
     t.index ["personalization_tone_id"], name: "index_companies_on_personalization_tone_id"
     t.index ["user_id"], name: "index_companies_on_user_id"
@@ -37,8 +34,10 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_04_092648) do
   create_table "custom_tones", force: :cascade do |t|
     t.string "name"
     t.bigint "personalization_tone_id", null: false
+    t.bigint "company_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["company_id"], name: "index_custom_tones_on_company_id"
     t.index ["personalization_tone_id"], name: "index_custom_tones_on_personalization_tone_id"
   end
 
@@ -48,29 +47,21 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_04_092648) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "key_problems", force: :cascade do |t|
-    t.string "name"
-    t.bigint "industry_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-    t.index ["industry_id"], name: "index_key_problems_on_industry_id"
-  end
-
   create_table "personalization_intros", force: :cascade do |t|
     t.string "name"
     t.integer "count"
-    t.bigint "company_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.index ["company_id"], name: "index_personalization_intros_on_company_id"
   end
 
   create_table "personalization_limits", force: :cascade do |t|
     t.string "name"
     t.integer "character_limit"
     t.bigint "personalization_intro_id", null: false
+    t.bigint "company_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.index ["company_id"], name: "index_personalization_limits_on_company_id"
     t.index ["personalization_intro_id"], name: "index_personalization_limits_on_personalization_intro_id"
   end
 
@@ -101,14 +92,13 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_04_092648) do
     t.datetime "updated_at", null: false
   end
 
-  add_foreign_key "companies", "custom_tones"
   add_foreign_key "companies", "industries"
-  add_foreign_key "companies", "key_problems"
   add_foreign_key "companies", "personalization_intros"
   add_foreign_key "companies", "personalization_tones"
   add_foreign_key "companies", "users"
+  add_foreign_key "custom_tones", "companies"
   add_foreign_key "custom_tones", "personalization_tones"
-  add_foreign_key "key_problems", "industries"
+  add_foreign_key "personalization_limits", "companies"
   add_foreign_key "personalization_limits", "personalization_intros"
   add_foreign_key "priority_rankings", "companies"
 end
