@@ -5,7 +5,6 @@ Rails.application.routes.draw do
     namespace :v1 do
       # Auth-related routes
       post 'sign_up', to: 'auth#sign_up'
-      get '/verify_email', to: 'auth#verify_email'
       post 'sign_in', to: 'auth#sign_in'
       post 'resend_verification_email', to: 'auth#resend_verification_email'
       post 'verify_email', to: 'auth#verify_email'
