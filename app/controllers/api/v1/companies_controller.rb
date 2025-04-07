@@ -53,20 +53,19 @@ class Api::V1::CompaniesController < ApplicationController
   
   def fetch_all_data
     industries = Industry.select(:id, :name)
-    personalization_tones = PersonalizationTone.select(:id, :name)
-    custom_tones = CustomTone.select(:id, :name)
+    personalization_tones = PersonalizationTone.includes(:custom_tones).all
     personalization_intro = PersonalizationIntro.select(:id, :name, :count)
+  
     render json: {
-      industries: industries,
-      personalization_tones: personalization_tones,
-      personalization_intro: personalization_intro,
-      custom_tones: custom_tones,
+      industries: ActiveModelSerializers::SerializableResource.new(industries, each_serializer: IndustrySerializer),
+      personalization_tones: ActiveModelSerializers::SerializableResource.new(personalization_tones, each_serializer: PersonalizationToneSerializer),
+      personalization_intro: ActiveModelSerializers::SerializableResource.new(personalization_intro, each_serializer: PersonalizationIntroSerializer),
       status_code: 200
     }, status: :ok
   rescue StandardError => e
     render json: { error: e.message, status_code: 500 }, status: :internal_server_error
   end
-
+  
   private
 
   def set_company
@@ -100,7 +99,6 @@ class Api::V1::CompaniesController < ApplicationController
           )
         end
       else
-        # Create new record if ID is not present
         company.personalization_limits.create!(
           name: limit_param[:name],
           character_limit: limit_param[:character_limit],
@@ -110,7 +108,6 @@ class Api::V1::CompaniesController < ApplicationController
       end
     end
   
-    # Refresh the list after updates and inserts
     existing_limits = company.personalization_limits.where(personalization_intro_id: intro.id)
   
     if existing_limits.count > expected_count
