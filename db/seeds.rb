@@ -38,22 +38,23 @@ end
 puts "✅ Ensured PersonalizationIntro records exist with counts 1 to 7"
 
 
-# company = Company.first
-# if company.present?
-#   personalization_tone = PersonalizationTone.first
-#   custom_tone_names = ["Corporate", "Formal", "Friendly", "Conversational"]
+personalization_tone = PersonalizationTone.first
 
-#   custom_tone_names.each do |ct|
-#     CustomTone.find_or_create_by!(
-#       name: ct,
-#       personalization_tone: personalization_tone,
-#       company: company
-#     )
-#   end
-#   puts "✅ Seeded custom tones for company ID #{company.id}"
-# else
-#   puts "⚠️ No company found! Skipping custom tones creation."
-# end
+if personalization_tone.present?
+  custom_tone_names = ["Corporate", "Formal", "Friendly", "Conversational"]
+
+  custom_tone_names.each do |ct|
+    CustomTone.find_or_create_by!(
+      name: ct,
+      personalization_tone: personalization_tone
+    )
+  end
+
+  puts "✅ Seeded custom tones without company"
+else
+  puts "⚠️ No personalization tone found! Skipping custom tones creation."
+end
+
 
 
 
