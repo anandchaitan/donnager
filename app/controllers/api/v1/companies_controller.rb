@@ -66,6 +66,7 @@ class Api::V1::CompaniesController < ApplicationController
     render json: { error: e.message, status_code: 500 }, status: :internal_server_error
   end
   
+
   private
 
   def set_company
