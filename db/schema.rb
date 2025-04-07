@@ -19,6 +19,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_04_092649) do
     t.string "website"
     t.string "location"
     t.string "industry_key_problem"
+    t.string "personalization_count"
     t.bigint "industry_id", null: false
     t.bigint "personalization_tone_id", null: false
     t.bigint "user_id", null: false
