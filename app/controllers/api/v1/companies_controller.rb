@@ -1,17 +1,20 @@
 class Api::V1::CompaniesController < ApplicationController
   before_action :authorize_request
-  before_action :set_user, only: [:create, :update]
+  before_action :set_user, only: [:update]
 
   def create
     company = Company.new(company_params)
+    company.user = @current_user
+  
     assign_industry_to_company(company)
+  
     if company.save
-      company.user.update(is_onboarded: true)
+      @current_user.update(is_onboarded: true)
       render json: { message: 'Company created successfully', company: CompanySerializer.new(company), status_code: 200 }, status: :created
     else
       render json: { errors: company.errors.full_messages, status_code: 400 }, status: :bad_request
     end
-  end
+  end  
 
   def update
     company = Company.find(params[:id])

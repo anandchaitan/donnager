@@ -1,3 +1,3 @@
 class UserSerializer < ActiveModel::Serializer
-  attributes :id, :email, :email_verified, :verification_token, :is_onboarded
+  attributes :id, :first_name, :last_name, :email, :profile_image, :is_onboarded
 end

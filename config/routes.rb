@@ -7,7 +7,7 @@ Rails.application.routes.draw do
       post 'sign_up', to: 'auth#sign_up'
       post 'sign_in', to: 'auth#sign_in'
       post 'resend_verification_email', to: 'auth#resend_verification_email'
-      get 'verify_email', to: 'auth#verify_email'
+      post '/verify_email', to: 'auth#verify_email'
 
       # Password-related routes
       post 'forgot_password', to: 'passwords#forgot_password'
@@ -16,8 +16,10 @@ Rails.application.routes.draw do
 
       # Company-related routes
       resources :companies, only: [:create, :update, :show]
-      post 'check_reset_token', to: 'passwords#check_reset_token'
       get 'fetch_all_data', to: 'companies#fetch_all_data'
+
+      # 🆕 User-related routes
+      resources :users, only: [:update, :show, :destroy]
     end
   end
 end
