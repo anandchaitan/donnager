@@ -1,5 +1,5 @@
 class Api::V1::PasswordsController < ApplicationController
-  skip_before_action :authorize_request
+  skip_before_action :authorize_request, only: [:forgot_password, :check_reset_token, :reset_password]
 
   def forgot_password
     user = User.find_by(email: params[:email])
@@ -36,5 +36,21 @@ class Api::V1::PasswordsController < ApplicationController
     else
       render json: { error: 'Invalid or expired token.', status_code: 400 }, status: :bad_request
     end
-  end  
+  end
+
+  def change_password
+    if params[:old_password] == params[:new_password]
+      return render json: { error: "Old and new passwords cannot be the same." }, status: :unprocessable_entity
+    end
+  
+    unless @current_user.authenticate(params[:old_password])
+      return render json: { error: "Old password is incorrect" }, status: :unauthorized
+    end
+  
+    if @current_user.update(password: params[:new_password])
+      render json: { message: "Password updated successfully" }, status: :ok
+    else
+      render json: { error: @current_user.errors.full_messages }, status: :unprocessable_entity
+    end
+  end   
 end

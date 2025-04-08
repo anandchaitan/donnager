@@ -13,6 +13,7 @@ Rails.application.routes.draw do
       post 'forgot_password', to: 'passwords#forgot_password'
       post 'reset_password', to: 'passwords#reset_password'
       post 'check_reset_token', to: 'passwords#check_reset_token'
+      post 'change_password', to: 'passwords#change_password'
 
       # Company-related routes
       resources :companies, only: [:create, :update, :show]
