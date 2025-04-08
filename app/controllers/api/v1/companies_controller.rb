@@ -69,12 +69,13 @@ class Api::V1::CompaniesController < ApplicationController
       :name,
       :website,
       :location,
-      :industry_id,
       :key_problem,
       :personalization_count,
+      :industry_id,
       :personalization_tone_id,
-      :user_id,
-      custom_tone_ids: []
-      )
-  end
+      custom_tone_ids: [],
+      personalization_limits_attributes: [:id, :character_limit],
+      companies_priority_rankings_attributes: [:id, :weightage]
+    )
+  end  
 end
