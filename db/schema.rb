@@ -63,13 +63,6 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_07_125805) do
     t.datetime "updated_at", null: false
   end
 
-  create_table "personalization_intros", force: :cascade do |t|
-    t.string "name"
-    t.integer "count"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
-  end
-
   create_table "personalization_limits", force: :cascade do |t|
     t.string "name"
     t.integer "character_limit"
