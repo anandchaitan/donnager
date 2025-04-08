@@ -14,19 +14,14 @@ class Api::V1::CompaniesController < ApplicationController
   end
 
   def update
-    if @company.update(company_params)
-      render json: {
-        message: 'Company updated successfully',
-        company: CompanySerializer.new(@company),
-        status_code: 200
-      }, status: :ok
+    company = Company.find(params[:id])
+    
+    if company.update(company_params)
+      render json: { message: 'Company updated successfully', company: CompanySerializer.new(company), status_code: 200 }, status: :ok
     else
-      render json: {
-        error: @company.errors.full_messages,
-        status_code: 400
-      }, status: :bad_request
+      render json: { errors: company.errors.full_messages, status_code: 400 }, status: :bad_request
     end
-  end
+  end  
 
   def show
     @company = Company.find(params[:id])

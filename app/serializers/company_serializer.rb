@@ -7,6 +7,6 @@ class CompanySerializer < ActiveModel::Serializer
   has_many :personalization_limits, serializer: PersonalizationLimitSerializer
 
   has_many :custom_tones, serializer: CustomToneSerializer
-  has_many :priority_rankings, serializer: PriorityRankingSerializer
+  has_many :companies_priority_rankings, serializer: CompaniesPriorityRankingSerializer
 end
 
