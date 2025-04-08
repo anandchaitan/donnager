@@ -4,6 +4,7 @@ class Api::V1::CompaniesController < ApplicationController
 
   def create
     company = Company.new(company_params)
+    assign_industry_to_company(company)
     if company.save
       company.user.update(is_onboarded: true)
       render json: { message: 'Company created successfully', company: CompanySerializer.new(company), status_code: 200 }, status: :created
@@ -49,6 +50,20 @@ class Api::V1::CompaniesController < ApplicationController
   end
   
   private
+
+  def assign_industry_to_company(company)
+    industry_data = params[:company][:industry_id]
+    
+    if industry_data.is_a?(Array)
+      industry_info = industry_data.first
+    
+      if industry_info.present? && industry_info["id"].blank? && industry_info["name"].present?
+        industry = Industry.find_or_create_by(name: industry_info["name"].strip.downcase.titleize)
+        company.industry_id = industry.id
+      end
+    end
+  end
+  
   def set_user
     user_id = @current_user.id
     params[:company].merge!(user_id: user_id)

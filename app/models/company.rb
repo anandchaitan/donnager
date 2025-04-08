@@ -30,7 +30,6 @@ class Company < ApplicationRecord
 
   def create_default_priority_rankings
     PriorityRanking.all.each do |priority_ranking|
-      binding.pry
       companies_priority_rankings.create(
         priority_ranking: priority_ranking,
         weightage: 20
