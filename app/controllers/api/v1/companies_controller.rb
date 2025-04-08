@@ -1,6 +1,5 @@
 class Api::V1::CompaniesController < ApplicationController
   before_action :authorize_request
-  before_action :set_user, only: [:update]
 
   def create
     company = Company.new(company_params)
@@ -17,7 +16,7 @@ class Api::V1::CompaniesController < ApplicationController
   end  
 
   def update
-    company = Company.find(params[:id])
+    company = @current_user.company
     
     if company.update(company_params)
       render json: { message: 'Company updated successfully', company: CompanySerializer.new(company), status_code: 200 }, status: :ok
@@ -27,7 +26,7 @@ class Api::V1::CompaniesController < ApplicationController
   end  
 
   def show
-    @company = Company.find(params[:id])
+    @company = @current_user.company
     render json: {
       company: CompanySerializer.new(@company),
       status_code: 200
@@ -60,11 +59,6 @@ class Api::V1::CompaniesController < ApplicationController
         company.industry_id = industry.id
       end
     end
-  end
-  
-  def set_user
-    user_id = @current_user.id
-    params[:company].merge!(user_id: user_id)
   end
 
   def company_params

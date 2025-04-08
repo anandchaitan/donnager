@@ -1,5 +1,5 @@
 class Api::V1::AuthController < ApplicationController
-  skip_before_action :authorize_request
+  skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :resend_verification_email]
 
   def sign_up
     user = User.new(user_params)
@@ -48,6 +48,17 @@ class Api::V1::AuthController < ApplicationController
       end
     else
       render json: { error: 'Email not found', status_code: 404 }, status: :not_found
+    end
+  end
+
+  def logout
+    token = request.headers['Authorization']&.split(' ')&.last
+
+    if token.present?
+      BlacklistedToken.create!(token: token)
+      render json: { message: 'Logged out successfully.', status_code: 200 }, status: :ok
+    else
+      render json: { error: 'Token missing.', status_code: 400 }, status: :bad_request
     end
   end
 
