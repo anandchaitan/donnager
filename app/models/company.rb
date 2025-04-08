@@ -2,7 +2,6 @@ class Company < ApplicationRecord
   validates :name, :website, :location,presence: true
   validates :personalization_count, presence: true, numericality: { only_integer: true, greater_than: 0, less_than: 6 }
 
-  
   belongs_to :user
   belongs_to :industry
 
@@ -16,9 +15,10 @@ class Company < ApplicationRecord
 
   has_many :personalization_limits, dependent: :destroy
 
-
   after_create :create_personalization_limits_and_default_priority_rankings
 
+  accepts_nested_attributes_for :personalization_limits, allow_destroy: true
+  accepts_nested_attributes_for :companies_priority_rankings, allow_destroy: true
   private
 
   def create_personalization_limits_and_default_priority_rankings
