@@ -12,6 +12,7 @@ class Company < ApplicationRecord
   
   has_many :companies_priority_rankings, dependent: :destroy
   has_many :priority_rankings, through: :companies_priority_rankings
+  
 
   has_many :personalization_limits, dependent: :destroy
 

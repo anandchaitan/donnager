@@ -9,7 +9,7 @@ class UserMailer < ApplicationMailer
 
   def password_reset_email(user, reset_token)
     @user = user
-    @reset_password_link = "http://localhost:3000/reset_password?token=#{reset_token}"
+    @reset_password_link = "http://localhost:3000/resetPassword?token=#{reset_token}"
     mail(to: @user.email, subject: 'Reset Your Password')
   end
 end

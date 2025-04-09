@@ -11,7 +11,7 @@ class Api::V1::CompaniesController < ApplicationController
       @current_user.update(is_onboarded: true)
       render json: { message: 'Company created successfully', company: CompanySerializer.new(company), status_code: 200 }, status: :created
     else
-      render json: { errors: company.errors.full_messages, status_code: 400 }, status: :bad_request
+      render json: { error: company.errors.full_messages, status_code: 400 }, status: :bad_request
     end
   end  
 
@@ -21,7 +21,7 @@ class Api::V1::CompaniesController < ApplicationController
     if company.update(company_params)
       render json: { message: 'Company updated successfully', company: CompanySerializer.new(company), status_code: 200 }, status: :ok
     else
-      render json: { errors: company.errors.full_messages, status_code: 400 }, status: :bad_request
+      render json: { error: company.errors.full_messages, status_code: 400 }, status: :bad_request
     end
   end  
 

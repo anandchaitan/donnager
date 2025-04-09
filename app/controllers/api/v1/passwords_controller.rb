@@ -10,7 +10,7 @@ class Api::V1::PasswordsController < ApplicationController
       UserMailer.password_reset_email(user, reset_token).deliver_now
       render json: { message: 'Password reset link has been sent to your email.', status_code: 200 }, status: :ok
     else
-      render json: { error: 'Email not found', status_code: 404 }, status: :not_found
+      render json: { error: 'Email not found', status_code: 400 }, status: :bad_request
     end
   end
   
@@ -40,15 +40,15 @@ class Api::V1::PasswordsController < ApplicationController
 
   def change_password
     if params[:old_password] == params[:new_password]
-      return render json: { error: "Old and new passwords cannot be the same." }, status: :unprocessable_entity
+      return render json: { error: "Old and new passwords cannot be the same.", status_code: 400 }, status: :bad_request
     end
   
     unless @current_user.authenticate(params[:old_password])
-      return render json: { error: "Old password is incorrect" }, status: :unauthorized
+      return render json: { error: "Old password is incorrect", status_code: 400 }, status: :bad_request
     end
   
     if @current_user.update(password: params[:new_password])
-      render json: { message: "Password updated successfully" }, status: :ok
+      render json: { message: "Password updated successfully", status_code: 200 }, status: :ok
     else
       render json: { error: @current_user.errors.full_messages }, status: :unprocessable_entity
     end

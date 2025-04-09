@@ -9,7 +9,7 @@ class Api::V1::UsersController < ApplicationController
         status_code: 200
       }, status: :ok
     else
-      render json: { errors: @current_user.errors.full_messages, status_code: 400 }, status: :bad_request
+      render json: { error: @current_user.errors.full_messages, status_code: 400 }, status: :bad_request
     end
   end       
   

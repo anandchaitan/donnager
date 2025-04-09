@@ -7,7 +7,7 @@ class Api::V1::AuthController < ApplicationController
       UserMailer.verification_email(@user).deliver_now
       render json: { message: 'User signed up successfully. Please verify your email.', status_code: 200 }, status: :created
     else
-      render json: { errors: @user.errors.full_messages.join(', '), status_code: 400 }, status: :bad_request
+      render json: { error: @user.errors.full_messages.join(', '), status_code: 400 }, status: :bad_request
     end
   end
 
@@ -47,7 +47,7 @@ class Api::V1::AuthController < ApplicationController
         render json: { message: 'Verification email resent successfully. Please check your inbox.', status_code: 200 }, status: :ok
       end
     else
-      render json: { error: 'Email not found', status_code: 404 }, status: :not_found
+      render json: { error: 'Email not found', status_code: 400 }, status: :bad_request
     end
   end
 
