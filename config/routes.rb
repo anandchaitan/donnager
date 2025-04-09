@@ -28,7 +28,6 @@ Rails.application.routes.draw do
         collection do
           put 'update', to: 'users#update'
           get 'show', to: 'users#show'
-          delete 'destroy', to: 'users#destroy'
         end
       end
     end

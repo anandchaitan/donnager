@@ -2,19 +2,19 @@ class Api::V1::AuthController < ApplicationController
   skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :resend_verification_email]
 
   def sign_up
-    user = User.new(user_params)
-    if user.save
-      UserMailer.verification_email(user).deliver_now
+    @user = User.new(user_params)
+    if @user.save
+      UserMailer.verification_email(@user).deliver_now
       render json: { message: 'User signed up successfully. Please verify your email.', status_code: 200 }, status: :created
     else
-      render json: { errors: user.errors.full_messages.join(', '), status_code: 400 }, status: :bad_request
+      render json: { errors: @user.errors.full_messages.join(', '), status_code: 400 }, status: :bad_request
     end
   end
 
   def verify_email
-    user = User.find_by(verification_token: params[:token])
-    if user&.verify_email!(params[:token])
-      user.update(email_verified: true, verification_token: nil)
+    @user = User.find_by(verification_token: params[:token])
+    if @user&.verify_email!(params[:token])
+      @user.update(email_verified: true, verification_token: nil)
       render json: { message: 'Email verified successfully! You can now sign in.', status_code: 200 }, status: :ok
     else
       render json: { error: 'Invalid or expired verification link.', status_code: 400 }, status: :bad_request
@@ -36,14 +36,14 @@ class Api::V1::AuthController < ApplicationController
   end  
 
   def resend_verification_email
-    user = User.find_by(email: params[:email])
+    @user = User.find_by(email: params[:email])
 
-    if user
-      if user.email_verified
+    if @user
+      if @user.email_verified
         render json: { message: 'Email already verified.', status_code: 400 }, status: :bad_request
       else
-        user.update(verification_token: SecureRandom.hex(10))
-        UserMailer.verification_email(user).deliver_now
+        @user.update(verification_token: SecureRandom.hex(10))
+        UserMailer.verification_email(@user).deliver_now
         render json: { message: 'Verification email resent successfully. Please check your inbox.', status_code: 200 }, status: :ok
       end
     else

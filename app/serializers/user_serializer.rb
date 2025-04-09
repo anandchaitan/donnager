@@ -1,3 +1,7 @@
 class UserSerializer < ActiveModel::Serializer
-  attributes :id, :first_name, :last_name, :email, :profile_image, :is_onboarded
+  attributes :id, :first_name, :last_name, :email, :profile_image_url
+
+  def profile_image_url
+    Rails.application.routes.url_helpers.url_for(object.profile_image) if object.profile_image.attached?
+  end
 end

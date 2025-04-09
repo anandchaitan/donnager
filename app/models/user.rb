@@ -2,11 +2,11 @@ class User < ApplicationRecord
   has_secure_password
   
   validates :email, presence: true, uniqueness: true
-  validates :profile_image, format: URI::regexp(%w[http https]), allow_blank: true
-  
+
   before_create :generate_verification_token
 
   has_one :company
+  has_one_attached :profile_image
 
   def generate_verification_token
     self.verification_token = SecureRandom.hex(10) if verification_token.blank?
