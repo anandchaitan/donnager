@@ -3,5 +3,10 @@ pipelines:
     - step:
         name: Deploy
         script:
-          - echo "$SSH_KEY" | head -n 5
-          - echo "$PRIVATE_SSH_KEY" | head -n 5
+          - mkdir -p ~/.ssh
+
+          - echo "$PRIVATE_SSH_KEY" > ~/.ssh/id_rsa
+          - chmod 600 ~/.ssh/id_rsa          
+
+          - ssh-keyscan -t ecdsa 44.201.113.123 >> "$HOME/.ssh/known_hosts"
+          - ssh -vvv -i ~/.ssh/id_rsa ubuntu@44.201.113.123
