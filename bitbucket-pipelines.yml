@@ -9,4 +9,6 @@ pipelines:
           - echo "$PRIVATE_KEY" > ~/.ssh/id_rsa
           - chmod 600 ~/.ssh/id_rsa
           - ssh-keyscan 44.201.113.123 >> ~/.ssh/known_hosts
+          - eval "$(ssh-agent -s)"
+          - ssh-add ~/.ssh/id_rsa
           - ssh -i ~/.ssh/id_rsa ubuntu@44.201.113.123 "echo 'Connected successfully!'"
