@@ -3,12 +3,5 @@ pipelines:
     - step:
         name: Deploy
         script:
-          - apt-get update && apt-get install -y openssh-client
-          - mkdir -p ~/.ssh
-          - echo "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
-          - chmod 600 ~/.ssh/id_rsa
-          - ssh-keygen -f "$HOME/.ssh/known_hosts" -R 44.201.113.123 || true
-          - ssh-keyscan -t rsa 44.201.113.123 >> "$HOME/.ssh/known_hosts"
-          - ssh-keyscan -t ecdsa 44.201.113.123 >> "$HOME/.ssh/known_hosts"
           - ssh -vvv -i ~/.ssh/id_rsa ubuntu@44.201.113.123
           - ssh ubuntu@44.201.113.123 'echo Hello from Bitbucket'
