@@ -7,5 +7,5 @@ pipelines:
           - mkdir -p ~/.ssh
           - ssh-keygen -f "$HOME/.ssh/known_hosts" -R 44.201.113.123 || true
           - ssh-keyscan -H 44.201.113.123 >> ~/.ssh/known_hosts
-          - ssh -v ubuntu@44.201.113.123 'echo Hello from Bitbucket'
+          - ssh -v ubuntu@44.201.113.123 'echo Hi from Bitbucket'
           - ssh ubuntu@44.201.113.123 'echo Hello from Bitbucket'
