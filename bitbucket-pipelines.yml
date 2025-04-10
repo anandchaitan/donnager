@@ -5,4 +5,4 @@ pipelines:
         script:
           - ssh-keygen -f "$HOME/.ssh/known_hosts" -R 44.201.113.123
           - ssh-keyscan -H 44.201.113.123 >> ~/.ssh/known_hosts
-          - ssh -o StrictHostKeyChecking=no ubuntu@44.201.113.123 'echo Hello from Bitbucket'
+          - ssh ubuntu@44.201.113.123 'echo Hello from Bitbucket'
