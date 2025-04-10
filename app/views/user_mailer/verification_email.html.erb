@@ -1,3 +1,64 @@
-<h1>Welcome, <%= @user.email %></h1>
-<p>Click the link below to verify your email:</p>
-<a href="<%= @verification_link %>">Verify Email</a>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Confirm Your Email</title>
+
+  <link rel="preconnect" href="//fdn.fontcdn.ir">
+  <link rel="preconnect" href="//v1.fontapi.ir">
+  <link href="https://v1.fontapi.ir/css/SFProDisplay" rel="stylesheet">
+</head>
+
+<body style="margin: 0; box-sizing: border-box; background-color: #F3F4F6; font-family: 'SF Pro Display', sans-serif;">
+  <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #F3F4F6; padding: 40px 0;">
+    <tr>
+      <td align="center">
+        <table role="presentation" width="500px" cellspacing="0" cellpadding="0" border="0" style="background-color: #FFFFFF; border-radius: 25px; padding: 30px;">
+          
+          <!-- Logo -->
+          <tr>
+            <td style="font-size: 24px; font-weight: bold; color: #000; padding-bottom: 20px;">
+              <%= image_tag("images/logo.svg", alt: "logo", style: "max-height: 25px;") %>
+            </td>
+          </tr>
+          
+          <!-- Title -->
+          <tr>
+            <td style="font-size: 20px; font-weight: 600; color: #000; padding-bottom: 10px;">
+              Confirm Your Email to Get Started
+            </td>
+          </tr>
+
+          <!-- Body Text -->
+          <tr>
+            <td style="font-size: 16px; color: #000; padding-bottom: 20px; text-align: left;">
+              <h4 style="margin-bottom: 20px; font-size: 20px; font-weight: 500;">Hi <%= @user.email %>,</h4>
+              <p style="margin-bottom: 35px;">
+                Welcome to Personalized AI! To complete your sign-up, please verify your email address by clicking the button below.
+              </p>
+              <p style="margin: 0;">Thanks</p>
+              <p style="margin: 0;">Personalized AI</p>
+            </td>
+          </tr>
+
+          <tr>
+            <td style="height: 30px;"></td>
+          </tr>
+
+          <!-- Button -->
+          <tr>
+            <td align="center" bgcolor="#265CE7" style="border-radius: 50px;">
+              <a href="<%= @verification_link %>"
+                 style="display: inline-block; font-size: 16px; font-weight: bold; color: #FFFFFF; text-decoration: none; background-color: #265CE7; padding: 12px 24px; border-radius: 50px; width: 100%; box-sizing: border-box;">
+                Verify Email
+              </a>
+            </td>
+          </tr>
+
+        </table>
+      </td>
+    </tr>
+  </table>
+</body>
+</html>

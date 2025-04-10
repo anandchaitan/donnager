@@ -14,7 +14,6 @@ class Api::V1::AuthController < ApplicationController
   def verify_email
     @user = User.find_by(verification_token: params[:token])
     if @user&.verify_email!(params[:token])
-      @user.update(email_verified: true, verification_token: nil)
       render json: { message: 'Email verified successfully! You can now sign in.', status_code: 200 }, status: :ok
     else
       render json: { error: 'Invalid or expired verification link.', status_code: 400 }, status: :bad_request
