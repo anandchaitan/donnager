@@ -3,5 +3,5 @@ pipelines:
     - step:
         name: Deploy
         script:
+          - ssh-keyscan -t ecdsa 44.201.113.123 >> "$HOME/.ssh/known_hosts"
           - ssh -vvv -i ~/.ssh/id_rsa ubuntu@44.201.113.123
-          - ssh ubuntu@44.201.113.123 'echo Hello from Bitbucket'
