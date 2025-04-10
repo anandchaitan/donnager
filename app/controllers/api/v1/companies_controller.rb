@@ -17,6 +17,10 @@ class Api::V1::CompaniesController < ApplicationController
 
   def update
     company = @current_user.company
+
+    if params[:company][:personalization_limits_attributes].present?
+      company.personalization_limits.destroy_all
+    end
     
     if company.update(company_params)
       render json: { message: 'Company updated successfully', company: CompanySerializer.new(company), status_code: 200 }, status: :ok
@@ -71,7 +75,7 @@ class Api::V1::CompaniesController < ApplicationController
       :industry_id,
       :personalization_tone_id,
       custom_tone_ids: [],
-      personalization_limits_attributes: [:id, :character_limit],
+      personalization_limits_attributes: [:id, :character_limit, :_destroy],
       companies_priority_rankings_attributes: [:id, :weightage]
     )
   end  
