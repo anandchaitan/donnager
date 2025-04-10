@@ -4,6 +4,7 @@ pipelines:
         name: Deploy
         script:
           - mkdir -p ~/.ssh
+          - echo "$SSH_KEY" | head -n 5
           - echo "$PRIVATE_SSH_KEY" > ~/.ssh/id_rsa
           - chmod 600 ~/.ssh/id_rsa          
           - ssh-keygen -lf ~/.ssh/id_rsa
