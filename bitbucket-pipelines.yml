@@ -15,4 +15,4 @@ pipelines:
           - ssh-keyscan bitbucket.org >> ~/.ssh/known_hosts
           - ssh -T git@bitbucket.org
           
-          - rsync -avz --delete ./ ubuntu@44.201.113.123:/var/www/myapp
+          - rsync -avz --delete ./ ubuntu@44.201.113.123:/home/ubuntu/myapp
