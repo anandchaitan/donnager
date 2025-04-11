@@ -17,11 +17,12 @@ pipelines:
           
           - rsync -avz --delete ./ ubuntu@44.201.113.123:/home/ubuntu/myapp
 
-          - ssh ubuntu@44.201.113.123 << 'EOF'
-              cd /home/ubuntu/myapp
-              source ~/.rvm/scripts/rvm
-              rvm use 3.1.4
-              bundle install
-              bundle exec rails db:migrate
-              bundle exec puma -C config/puma.rb --daemon
+          - |
+            ssh ubuntu@44.201.113.123 << 'EOF'
+            cd /home/ubuntu/myapp
+            source ~/.rvm/scripts/rvm
+            rvm use 3.1.4
+            bundle install
+            bundle exec rails db:migrate
+            bundle exec puma -C config/puma.rb --daemon
             EOF
