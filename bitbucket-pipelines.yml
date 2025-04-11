@@ -10,3 +10,4 @@ pipelines:
           - chmod 600 ~/.ssh/id_rsa
           - ssh-keyscan bitbucket.org >> ~/.ssh/known_hosts
           - ssh -T git@bitbucket.org
+          - rsync -avz --delete ./ ubuntu@44.201.113.123:/var/www/myapp
