@@ -16,9 +16,6 @@ pipelines:
           - chmod 600 ~/.ssh/id_rsa
           - ssh-keyscan bitbucket.org >> ~/.ssh/known_hosts
 
-          - rsync -avz --delete ./ ubuntu@44.201.113.123:/var/www/myapp
-
-
           - ssh ubuntu@44.201.113.123 << 'EOF'
               cd ~/var/www/myapp
               source ~/.rvm/scripts/rvm
