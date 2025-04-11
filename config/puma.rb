@@ -32,3 +32,13 @@ plugin :tmp_restart
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
+
+directory '/home/ubuntu/var/www/myapp'
+bind 'unix:///home/ubuntu/var/www/myapp/tmp/sockets/puma.sock'
+pidfile '/home/ubuntu/var/www/myapp/tmp/pids/puma.pid'
+state_path '/home/ubuntu/var/www/myapp/tmp/pids/puma.state'
+stdout_redirect '/home/ubuntu/var/www/myapp/log/puma.access.log', '/home/ubuntu/var/www/myapp/log/puma.error.log', true
+workers 2
+threads 1, 6
+environment 'development'
+daemonize true
