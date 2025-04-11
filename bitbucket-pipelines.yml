@@ -1,13 +1,19 @@
 image: ruby:3.1.4
 
 pipelines:
-  default:
-    - step:
+  branches:
+    main:    
+      - step:
         name: Deploy
         script:
+          
+          - apt-get update && apt-get install -y rsync openssh-client
+          
           - mkdir -p ~/.ssh
+          
           - echo "$ENCODED_SSH_KEY" | base64 -d > ~/.ssh/id_rsa
           - chmod 600 ~/.ssh/id_rsa
           - ssh-keyscan bitbucket.org >> ~/.ssh/known_hosts
           - ssh -T git@bitbucket.org
+          
           - rsync -avz --delete ./ ubuntu@44.201.113.123:/var/www/myapp
