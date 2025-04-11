@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_04_09_055646) do
+ActiveRecord::Schema[7.2].define(version: 2025_04_11_131331) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -46,6 +46,15 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_09_055646) do
     t.string "token"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "campaigns", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "name"
+    t.string "status"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_campaigns_on_user_id"
   end
 
   create_table "companies", force: :cascade do |t|
@@ -97,6 +106,29 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_09_055646) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "leads", force: :cascade do |t|
+    t.string "linkedin_url"
+    t.string "first_name"
+    t.string "last_name"
+    t.string "company"
+    t.string "designation"
+    t.string "title"
+    t.jsonb "experiences"
+    t.string "location"
+    t.string "headline"
+    t.bigint "campaign_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["campaign_id"], name: "index_leads_on_campaign_id"
+  end
+
+  create_table "personalization_intros", force: :cascade do |t|
+    t.string "name"
+    t.integer "count"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+  end
+
   create_table "personalization_limits", force: :cascade do |t|
     t.string "name"
     t.integer "character_limit"
@@ -119,8 +151,6 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_09_055646) do
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "first_name"
-    t.string "last_name"
     t.string "email"
     t.string "password_digest"
     t.string "reset_password_token"
@@ -134,6 +164,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_09_055646) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "campaigns", "users"
   add_foreign_key "companies", "industries"
   add_foreign_key "companies", "personalization_tones"
   add_foreign_key "companies", "users"
@@ -142,5 +173,6 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_09_055646) do
   add_foreign_key "companies_priority_rankings", "companies"
   add_foreign_key "companies_priority_rankings", "priority_rankings"
   add_foreign_key "custom_tones", "personalization_tones"
+  add_foreign_key "leads", "campaigns"
   add_foreign_key "personalization_limits", "companies"
 end
