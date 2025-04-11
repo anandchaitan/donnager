@@ -41,4 +41,3 @@ stdout_redirect '/home/ubuntu/myapp/log/puma.access.log', '/home/ubuntu/myapp/lo
 workers 2
 threads 1, 6
 environment 'development'
-daemonize true
