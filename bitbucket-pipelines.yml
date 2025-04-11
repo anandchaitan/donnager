@@ -1,9 +1,8 @@
 image: ruby:3.1.4
 
 pipelines:
-  branches:
-    main:    
-      - step:
+  default:
+    - step:
         name: Deploy
         script:
           
