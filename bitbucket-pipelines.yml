@@ -16,11 +16,3 @@ pipelines:
           - chmod 600 ~/.ssh/id_rsa
           - ssh-keyscan bitbucket.org >> ~/.ssh/known_hosts
 
-          - ssh ubuntu@44.201.113.123 << 'EOF'
-              cd ~/var/www/myapp
-              source ~/.rvm/scripts/rvm
-              rvm use 3.1.4
-              bundle install
-              bundle exec rails db:migrate
-              bundle exec puma -C config/puma.rb --daemon
-            EOF
