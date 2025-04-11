@@ -24,5 +24,5 @@ pipelines:
             rvm use 3.1.4
             bundle install
             bundle exec rails db:migrate
-            bundle exec puma -C config/puma.rb --daemon
+            bundle exec puma -C config/puma.rb
             EOF
