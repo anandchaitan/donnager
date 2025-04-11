@@ -9,5 +9,5 @@ development:
   host: localhost
   database: donnager_development
   username: postgres
-  password: cisin123
+  password: 123456
   port: 5432
