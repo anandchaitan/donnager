@@ -12,8 +12,18 @@ pipelines:
 
         script:
           - apt update && apt install -y rsync openssh-client
+
+         - mkdir -p ~/.ssh
+          
+          - echo "$ENCODED_SSH_KEY" | base64 -d > ~/.ssh/id_rsa
+          - chmod 600 ~/.ssh/id_rsa
+          - ssh-keyscan bitbucket.org >> ~/.ssh/known_hosts
+          - ssh -T git@bitbucket.org
+
+
           - echo "Running deployment on AWS server"
           - rsync -avz --delete --exclude='.git' --exclude='temp' ./ ubuntu@44.201.113.123:/home/ubuntu/myapp
+          
           - |
             ssh ubuntu@44.201.113.123 << 'EOF'
               cd /home/ubuntu/myapp
