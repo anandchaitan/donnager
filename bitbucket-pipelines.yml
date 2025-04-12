@@ -1,4 +1,4 @@
-image: ruby:3.1.4
+image: ubuntu:22.04
 
 pipelines:
   default:
@@ -11,12 +11,9 @@ pipelines:
           - linux
 
         script:
-          
-
+          - apt update && apt install -y rsync openssh-client
           - echo "Running deployment on AWS server"
-
           - rsync -avz --delete --exclude='.git' --exclude='temp' ./ ubuntu@44.201.113.123:/home/ubuntu/myapp
-
           - |
             ssh ubuntu@44.201.113.123 << 'EOF'
               cd /home/ubuntu/myapp
