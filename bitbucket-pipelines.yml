@@ -15,7 +15,7 @@ pipelines:
 
           - echo "Running deployment on AWS server"
 
-          - rsync -avz --delete ./ ubuntu@44.201.113.123:/home/ubuntu/myapp
+          - rsync -avz --delete --exclude='.git' --exclude='temp' ./ ubuntu@44.201.113.123:/home/ubuntu/myapp
 
           - |
             ssh ubuntu@44.201.113.123 << 'EOF'
