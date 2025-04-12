@@ -5,7 +5,6 @@ pipelines:
     - step:
         name: Deploy
         script:
-          
           - apt-get update && apt-get install -y rsync openssh-client
           
           - mkdir -p ~/.ssh
@@ -24,5 +23,14 @@ pipelines:
             rvm use 3.1.4
             bundle install
             bundle exec rails db:migrate
-            bundle exec puma -C config/puma.rb
+            mkdir -p tmp/sockets
+            
+            # If Puma is running, restart it gracefully; otherwise, start it
+            if [ -e tmp/pids/puma.pid ]; then
+              echo "Restarting Puma..."
+              bundle exec pumactl -S tmp/pids/puma.state restart || (echo "Puma restart failed, starting Puma..." && bundle exec puma -C config/puma.rb)
+            else
+              echo "Starting Puma..."
+              bundle exec puma -C config/puma.rb
+            fi
             EOF
