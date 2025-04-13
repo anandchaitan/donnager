@@ -17,7 +17,7 @@ pipelines:
 
 
           - echo "Running deployment on AWS server"
-          - rsync -avz --delete --exclude='.git' --exclude='temp' ./ ubuntu@44.201.113.123:/home/ubuntu/myapp
+          - rsync -avz --delete --exclude='.git' --exclude='temp' --exclude='.env' ./ ubuntu@44.201.113.123:/home/ubuntu/myapp
           
           - |
             ssh ubuntu@44.201.113.123 << 'EOF'
@@ -27,5 +27,5 @@ pipelines:
               mkdir -p tmp/sockets
               bundle install
               bundle exec rails db:migrate
-              bundle exec puma -C config/puma.rb
+              dotenv bundle exec puma -C config/puma.rb >> log/puma.log 2>&1 &
             EOF            
