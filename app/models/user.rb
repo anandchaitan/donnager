@@ -6,6 +6,7 @@ class User < ApplicationRecord
   before_create :generate_verification_token
 
   has_one :company, dependent: :destroy
+  has_many :campaigns, dependent: :destroy
   has_one_attached :profile_image
 
   def generate_verification_token
