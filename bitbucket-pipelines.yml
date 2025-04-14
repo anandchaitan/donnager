@@ -14,7 +14,7 @@ pipelines:
           - apt update && apt install -y openssh-client
           - echo "Running deployment on AWS server"          
           - |
-            ssh ubuntu@52.23.227.176/ << 'EOF'
+            ssh ubuntu@52.23.227.176 << 'EOF'
               cd /home/ubuntu/donnager
               
               git fetch origin
