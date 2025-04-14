@@ -24,8 +24,11 @@ Rails.application.routes.draw do
         end
       end
 
-      # config/routes.rb
-      resources :leads, only: [:create]
+      resources :leads, only: [:create] do
+        collection do
+          post :create_bulk_lead
+        end
+      end
 
       resources :users, only: [:index] do
         collection do

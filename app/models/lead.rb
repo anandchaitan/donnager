@@ -1,3 +1,3 @@
 class Lead < ApplicationRecord
-  belongs_to :compaign
+  belongs_to :campaign
 end

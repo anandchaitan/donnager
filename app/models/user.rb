@@ -7,6 +7,7 @@ class User < ApplicationRecord
 
   has_one :company, dependent: :destroy
   has_one_attached :profile_image
+  has_many :campaigns, dependent: :destroy
 
   def generate_verification_token
     self.verification_token = SecureRandom.hex(10) if verification_token.blank?
