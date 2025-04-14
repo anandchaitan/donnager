@@ -24,6 +24,9 @@ Rails.application.routes.draw do
         end
       end
 
+      # config/routes.rb
+      resources :leads, only: [:create]
+
       resources :users, only: [:index] do
         collection do
           put 'update', to: 'users#update'

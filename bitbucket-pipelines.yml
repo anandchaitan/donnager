@@ -11,17 +11,16 @@ pipelines:
           - linux
 
         script:
-          - apt update && apt install -y rsync openssh-client
-
-          
-
-
-          - echo "Running deployment on AWS server"
-          - rsync -avz --delete --exclude='.git' --exclude='temp' --exclude='.env' ./ ubuntu@3.93.149.116:/home/ubuntu/myapp
-          
+          - apt update && apt install -y openssh-client
+          - echo "Running deployment on AWS server"          
           - |
-            ssh ubuntu@3.93.149.116 << 'EOF'
-              cd /home/ubuntu/myapp
+            ssh ubuntu@52.23.227.176 << 'EOF'
+              cd /home/ubuntu/donnager
+              
+              git fetch origin
+              git checkout single_linkedin_profile
+              git pull origin single_linkedin_profile
+
               source ~/.rvm/scripts/rvm
               rvm use 3.1.4
               mkdir -p tmp/sockets
