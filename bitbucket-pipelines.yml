@@ -11,6 +11,7 @@ pipelines:
           - linux
 
         script:
+          - apt update && apt install -y openssh-client
           - echo "Running deployment on AWS server"          
           - |
             ssh ubuntu@52.23.227.176/ << 'EOF'
