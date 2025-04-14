@@ -1,28 +1,30 @@
-image: ruby:3.1.4
+image: ubuntu:22.04
 
 pipelines:
   default:
     - step:
-        name: Deploy
-        script:
-          
-          - apt-get update && apt-get install -y rsync openssh-client
-          
-          - mkdir -p ~/.ssh
-          
-          - echo "$ENCODED_SSH_KEY" | base64 -d > ~/.ssh/id_rsa
-          - chmod 600 ~/.ssh/id_rsa
-          - ssh-keyscan bitbucket.org >> ~/.ssh/known_hosts
-          - ssh -T git@bitbucket.org
-          
-          - rsync -avz --delete ./ ubuntu@44.201.113.123:/home/ubuntu/myapp
 
+        name: Deploy from self-hosted runner
+
+        runs-on:
+          - self.hosted
+          - linux
+
+        script:
+          - apt update && apt install -y openssh-client
+          - echo "Running deployment on AWS server"          
           - |
-            ssh ubuntu@44.201.113.123 << 'EOF'
-            cd /home/ubuntu/myapp
-            source ~/.rvm/scripts/rvm
-            rvm use 3.1.4
-            bundle install
-            bundle exec rails db:migrate
-            bundle exec puma -C config/puma.rb
-            EOF
+            ssh ubuntu@52.23.227.176 << 'EOF'
+              cd /home/ubuntu/donnager
+              
+              git fetch origin
+              git checkout single_linkedin_profile
+              git pull origin single_linkedin_profile
+
+              source ~/.rvm/scripts/rvm
+              rvm use 3.1.4
+              mkdir -p tmp/sockets
+              bundle install
+              bundle exec rails db:migrate
+              dotenv bundle exec puma -C config/puma.rb >> log/puma.log 2>&1 &
+            EOF            

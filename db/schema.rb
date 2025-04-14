@@ -110,23 +110,20 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_11_131331) do
     t.string "linkedin_url"
     t.string "first_name"
     t.string "last_name"
-    t.string "company"
+    t.string "full_name"
+    t.string "headline"
+    t.string "location"
+    t.text "about"
+    t.string "email"
+    t.string "mobile"
+    t.jsonb "experiences"
+    t.string "company_name"
     t.string "designation"
     t.string "title"
-    t.jsonb "experiences"
-    t.string "location"
-    t.string "headline"
     t.bigint "campaign_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["campaign_id"], name: "index_leads_on_campaign_id"
-  end
-
-  create_table "personalization_intros", force: :cascade do |t|
-    t.string "name"
-    t.integer "count"
-    t.datetime "created_at", null: false
-    t.datetime "updated_at", null: false
   end
 
   create_table "personalization_limits", force: :cascade do |t|
@@ -151,6 +148,8 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_11_131331) do
   end
 
   create_table "users", force: :cascade do |t|
+    t.string "first_name"
+    t.string "last_name"
     t.string "email"
     t.string "password_digest"
     t.string "reset_password_token"
