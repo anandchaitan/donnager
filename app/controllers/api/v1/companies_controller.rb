@@ -32,12 +32,17 @@ class Api::V1::CompaniesController < ApplicationController
 
   def show
     @company = @current_user.company
+
+    unless @company
+      return render json: { error: 'Company not found', status_code: 400 }, status: :bad_request
+    end
+
     render json: {
       company: CompanySerializer.new(@company),
       status_code: 200
     }, status: :ok
   end
-  
+
   def fetch_all_data
     industries = Industry.select(:id, :name)
     personalization_tones = PersonalizationTone.includes(:custom_tones).all
