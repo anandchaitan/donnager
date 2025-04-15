@@ -55,6 +55,15 @@ class LeadScraperService
         raise "Error checking run status: #{response.body}"
       end
     end
+  
+    items = dataset_response.parsed_response
+    raise "No data found in Apify dataset" if items.blank?
+  
+    items.first.symbolize_keys
+  rescue HTTParty::Error => e
+    raise "HTTP error while scraping LinkedIn: #{e.message}"
+  rescue StandardError => e
+    raise "Unexpected error while scraping LinkedIn: #{e.message}"
   end
 
   # Step 3: Fetch the dataset results

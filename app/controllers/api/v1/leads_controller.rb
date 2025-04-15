@@ -1,14 +1,125 @@
+#pp/controllers/api/v1/leads_controller.rb
+require 'csv'
+
 class Api::V1::LeadsController < ApplicationController
+  before_action :authorize_request
 
   def create
     linkedin_url = params[:linkedin_url]
     raise ActionController::BadRequest, "Missing LinkedIn URL" if linkedin_url.blank?
 
     campaign = @current_user.campaigns.create!(name: "Manual - #{Time.now.to_i}")
+    lead = create_lead_from_linkedin(campaign, linkedin_url)
 
-    scraped_data = LeadScraperService.new(linkedin_url).scrape[0]
+    render json: { lead: ::LeadSerializer.new(lead) }, status: :created
+  rescue StandardError => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end
 
-    lead = campaign.leads.create!(
+  def create_bulk_lead
+    file = params[:file] || params[:File]
+    return render json: { success: false, error: "No file uploaded" }, status: :bad_request if file.blank?
+
+    campaign_name = File.basename(file.original_filename, File.extname(file.original_filename))
+    campaign = @current_user.campaigns.create!(name: campaign_name)
+
+    leads = []
+    errors = []
+
+    CSV.foreach(file.tempfile, headers: true) do |row|
+      linkedin_url = (row['URL'] || row['ULR'])&.strip
+      next if linkedin_url.blank?
+
+      begin
+        lead = create_lead_from_linkedin(campaign, linkedin_url)
+        leads << lead
+      rescue => e
+        errors << { linkedin_url: linkedin_url, error: e.message }
+      end
+    end
+
+    render json: {
+      success: true,
+      status_code: 200,
+      campaign: campaign,
+      created_leads: leads.map { |lead| ::LeadSerializer.new(lead) },
+      created_leads_count: leads.count,
+      failed_leads_count: errors.count,
+      failed_leads: errors
+    }, status: :created
+  end
+
+  def show
+    lead = Lead.find(params[:id])
+    render json: { lead: ::LeadSerializer.new(lead) }, status: :ok
+  rescue ActiveRecord::RecordNotFound
+    render json: { error: "Lead not found" }, status: :not_found
+  end
+
+  def destroy
+    campaign = @current_user.campaigns.find_by(id: params[:campaign_id])
+    return render json: { error: 'Campaign not found', status_code: 400 }, status: :bad_request if campaign.nil?
+  
+    if params[:select_all] == true
+      leads = campaign.leads
+    else
+      ids = params[:ids]
+      if ids.blank?
+        return render json: { error: 'No lead IDs provided', status_code: 400 }, status: :bad_request
+      end
+      leads = campaign.leads.where(id: ids)
+    end
+  
+    if leads.any?
+      leads.destroy_all
+      render json: { message: 'Lead(s) deleted successfully', status_code: 200 }, status: :ok
+    else
+      render json: { error: 'No matching leads found', status_code: 400 }, status: :bad_request
+    end
+  end
+
+  def export
+    campaign = @current_user.campaigns.find_by(id: params[:campaign_id])
+    return render json: { error: 'Campaign not found', status_code: 400 }, status: :bad_request unless campaign
+  
+    leads = if params[:select_all]
+              campaign.leads
+            else
+              ids = params[:ids]
+              return render json: { error: 'No lead IDs provided', status_code: 400 }, status: :bad_request if ids.blank?
+              campaign.leads.where(id: ids)
+            end
+  
+    return render json: { error: 'No matching leads found', status_code: 400 }, status: :bad_request if leads.blank?
+  
+    csv_data = CSV.generate(headers: true) do |csv|
+      csv << ['ID', 'Full Name', 'Email', 'Phone', 'LinkedIn URL', 'Location', 'Company Name', 'Designation', 'Headline']
+      leads.find_each do |lead|
+        csv << [
+          lead.id,
+          lead.full_name,
+          lead.email,
+          lead.mobile,
+          lead.linkedin_url,
+          lead.location,
+          lead.company_name,
+          lead.designation,
+          lead.headline
+        ]
+      end
+    end
+  
+    send_data csv_data,
+              filename: "campaign_#{campaign.id}_leads_#{Time.zone.now.strftime('%Y%m%d%H%M%S')}.csv",
+              type: 'text/csv'
+  end
+  
+  private
+
+  def create_lead_from_linkedin(campaign, linkedin_url)
+    scraped_data = LeadScraperService.new(linkedin_url).scrape.first
+
+    campaign.leads.create!(
       linkedin_url: linkedin_url,
       first_name: scraped_data['firstName'],
       last_name: scraped_data['lastName'],
@@ -23,10 +134,5 @@ class Api::V1::LeadsController < ApplicationController
       title: scraped_data['jobTitle'],
       experiences: scraped_data['experiences']
     )
-    render json: { lead: ::LeadSerializer.new(lead) }, status: :created
-  rescue StandardError => e
-    render json: { error: e.message }, status: :unprocessable_entity
   end
-
 end
-  
