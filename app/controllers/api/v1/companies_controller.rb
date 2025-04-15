@@ -1,4 +1,5 @@
-#pp/controllers/api/v1/companies_controller.rb
+#ontrollers/api/v1/companies_controller.rb
+class Api::V1::CompaniesController < ApplicationController
   before_action :authorize_request
 
   def create
