@@ -13,4 +13,6 @@ class LeadSerializer < ActiveModel::Serializer
              :designation,
              :title,
              :experiences
+
+             has_many :personalization_messages, serializer: PersonalizationMessageSerializer
 end
