@@ -24,13 +24,14 @@ Rails.application.routes.draw do
         end
       end
 
-      resources :leads, only: [:create, :show] do
+      resources :leads, only: [:create, :show, :destroy] do
         collection do
           post :create_bulk_lead
+          post :export
         end
       end
       
-      resources :campaigns, only: [:index, :show]
+      resources :campaigns, only: [:index, :show, :destroy]
 
       resources :users, only: [:index] do
         collection do

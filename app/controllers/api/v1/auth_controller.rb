@@ -1,3 +1,4 @@
+#pp/controllers/api/v1/auth_controller.rb
 class Api::V1::AuthController < ApplicationController
   skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :resend_verification_email]
 

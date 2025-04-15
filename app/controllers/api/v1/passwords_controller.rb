@@ -1,3 +1,4 @@
+#pp/controllers/api/v1/passwords_controller.rb
 class Api::V1::PasswordsController < ApplicationController
   skip_before_action :authorize_request, only: [:forgot_password, :check_reset_token, :reset_password]
 
