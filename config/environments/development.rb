@@ -1,9 +1,6 @@
 require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
-  config.hosts << "cfb2-103-9-14-232.ngrok-free.app"
-  Rails.application.routes.default_url_options = { host: 'localhost', port: 3000 }
-
   # Settings specified here will take precedence over those in config/application.rb.
 
   # In the development environment your application's code is reloaded any time
