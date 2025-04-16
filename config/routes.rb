@@ -29,13 +29,12 @@ Rails.application.routes.draw do
           post :create_bulk_lead
           post :export
         end
-      end
-      
-      resources :campaigns, only: [:index, :show, :destroy] do
         member do
           get :personalization_messages
         end
       end
+      
+      resources :campaigns, only: [:index, :show, :destroy]
 
       resources :users, only: [:index] do
         collection do

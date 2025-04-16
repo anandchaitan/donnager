@@ -1,7 +1,7 @@
 #pp/controllers/api/v1/campaigns_controller.rb
 class Api::V1::CampaignsController < ApplicationController
   before_action :authorize_request
-  before_action :set_campaign, only: [:show, :personalization_messages]
+  before_action :set_campaign, only: [:show]
 
   def index
     @campaigns = @current_user.campaigns.order(created_at: :desc)
@@ -38,22 +38,6 @@ class Api::V1::CampaignsController < ApplicationController
       render json: { message: 'Campaign(s) deleted successfully', status_code: 200 }, status: :ok
     else
       render json: { error: 'No matching campaigns found', status_code: 400 }, status: :bad_request
-    end
-  end
-
-  def personalization_messages
-    if @campaign
-      leads = @campaign.leads.includes(:personalization_messages)
-      messages = leads.flat_map(&:personalization_messages)
-      render json: {
-        personalization_messages: ActiveModelSerializers::SerializableResource.new(
-          messages,
-          each_serializer: PersonalizationMessageSerializer
-        ),
-        status_code: 200
-      }, status: :ok
-    else
-      render json: { error: 'Campaign not found', status_code: 400 }, status: :bad_request
     end
   end
   

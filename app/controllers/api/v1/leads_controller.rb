@@ -113,6 +113,24 @@ class Api::V1::LeadsController < ApplicationController
               filename: "campaign_#{campaign.id}_leads_#{Time.zone.now.strftime('%Y%m%d%H%M%S')}.csv",
               type: 'text/csv'
   end
+
+  def personalization_messages
+    lead = Lead.includes(:personalization_messages).find_by(id: params[:id])
+
+    if lead
+      messages = lead.personalization_messages
+
+      render json: {
+        personalization_messages: ActiveModelSerializers::SerializableResource.new(
+          messages,
+          each_serializer: PersonalizationMessageSerializer
+        ),
+        status_code: 200
+      }, status: :ok
+    else
+      render json: { error: 'Lead not found', status_code: 400 }, status: :bad_request
+    end
+  end
   
   private
 
