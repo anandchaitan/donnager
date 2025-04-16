@@ -31,7 +31,11 @@ Rails.application.routes.draw do
         end
       end
       
-      resources :campaigns, only: [:index, :show, :destroy]
+      resources :campaigns, only: [:index, :show, :destroy] do
+        member do
+          get :personalization_messages
+        end
+      end
 
       resources :users, only: [:index] do
         collection do
