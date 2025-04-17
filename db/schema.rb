@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_04_15_114944) do
+ActiveRecord::Schema[7.2].define(version: 2025_04_17_062404) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -90,6 +90,15 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_15_114944) do
     t.datetime "updated_at", null: false
     t.index ["company_id"], name: "index_companies_priority_rankings_on_company_id"
     t.index ["priority_ranking_id"], name: "index_companies_priority_rankings_on_priority_ranking_id"
+  end
+
+  create_table "csv_column_mappings", force: :cascade do |t|
+    t.string "csv_column_name"
+    t.string "linkedin_field"
+    t.bigint "campaign_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["campaign_id"], name: "index_csv_column_mappings_on_campaign_id"
   end
 
   create_table "custom_tones", force: :cascade do |t|
@@ -179,6 +188,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_15_114944) do
   add_foreign_key "companies_custom_tones", "custom_tones"
   add_foreign_key "companies_priority_rankings", "companies"
   add_foreign_key "companies_priority_rankings", "priority_rankings"
+  add_foreign_key "csv_column_mappings", "campaigns"
   add_foreign_key "custom_tones", "personalization_tones"
   add_foreign_key "leads", "campaigns"
   add_foreign_key "personalization_limits", "companies"

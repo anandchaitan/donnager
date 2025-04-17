@@ -83,19 +83,23 @@ class Api::V1::LeadsController < ApplicationController
     return render json: { error: 'Campaign not found', status_code: 400 }, status: :bad_request unless campaign
   
     leads = if params[:select_all]
-              campaign.leads
+              campaign.leads.includes(:personalization_messages)
             else
               ids = params[:ids]
               return render json: { error: 'No lead IDs provided', status_code: 400 }, status: :bad_request if ids.blank?
-              campaign.leads.where(id: ids)
+              campaign.leads.where(id: ids).includes(:personalization_messages)
             end
   
     return render json: { error: 'No matching leads found', status_code: 400 }, status: :bad_request if leads.blank?
+    max_personalizations = leads.map { |lead| lead.personalization_messages.count }.max || 0
   
     csv_data = CSV.generate(headers: true) do |csv|
-      csv << ['ID', 'Full Name', 'Email', 'Phone', 'LinkedIn URL', 'Location', 'Company Name', 'Designation', 'Headline']
-      leads.find_each do |lead|
-        csv << [
+      headers = ['ID', 'Full Name', 'Email', 'Phone', 'LinkedIn URL', 'Location', 'Company Name', 'Designation', 'Headline']
+      personalization_headers = (1..max_personalizations).map { |i| "Personalization #{i}" }
+      csv << headers + personalization_headers
+  
+      leads.each do |lead|
+        base_data = [
           lead.id,
           lead.full_name,
           lead.email,
@@ -106,6 +110,11 @@ class Api::V1::LeadsController < ApplicationController
           lead.designation,
           lead.headline
         ]
+  
+        personalizations = lead.personalization_messages.map(&:content)
+        padded_personalizations = personalizations + Array.new(max_personalizations - personalizations.size, nil)
+  
+        csv << base_data + padded_personalizations
       end
     end
   
@@ -113,6 +122,7 @@ class Api::V1::LeadsController < ApplicationController
               filename: "campaign_#{campaign.id}_leads_#{Time.zone.now.strftime('%Y%m%d%H%M%S')}.csv",
               type: 'text/csv'
   end
+  
 
   def personalization_messages
     lead = Lead.includes(:personalization_messages).find_by(id: params[:id])
