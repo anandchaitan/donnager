@@ -2,6 +2,7 @@
 require 'csv'
 
 class Api::V1::LeadsController < ApplicationController
+  include CsvMappingHelper
   before_action :authorize_request
 
   def create
@@ -19,17 +20,29 @@ class Api::V1::LeadsController < ApplicationController
   def create_bulk_lead
     file = params[:file] || params[:File]
     return render json: { success: false, error: "No file uploaded" }, status: :bad_request if file.blank?
-
+  
     campaign_name = File.basename(file.original_filename, File.extname(file.original_filename))
     campaign = @current_user.campaigns.create!(name: campaign_name)
-
-    leads = []
-    errors = []
-
+  
+    if params[:mappings].present?
+      begin
+        create_csv_column_mappings(campaign, params[:mappings])
+      rescue => e
+        return render json: {
+          success: false,
+          error: "Invalid mappings",
+          details: e.message,
+          status_code: 400
+        }, status: :bad_request
+      end
+    end
+  
+    leads, errors = [], []
+  
     CSV.foreach(file.tempfile, headers: true) do |row|
       linkedin_url = (row['URL'] || row['ULR'])&.strip
       next if linkedin_url.blank?
-
+  
       begin
         lead = create_lead_from_linkedin(campaign, linkedin_url)
         leads << lead
@@ -37,18 +50,18 @@ class Api::V1::LeadsController < ApplicationController
         errors << { linkedin_url: linkedin_url, error: e.message }
       end
     end
-
+  
     render json: {
       success: true,
       status_code: 200,
       campaign: campaign,
       created_leads: leads.map { |lead| ::LeadSerializer.new(lead) },
-      created_leads_count: leads.count,
-      failed_leads_count: errors.count,
+      created_leads_count: leads.size,
+      failed_leads_count: errors.size,
       failed_leads: errors
     }, status: :created
   end
-
+  
   def show
     lead = Lead.find(params[:id])
     render json: { lead: ::LeadSerializer.new(lead) }, status: :ok
@@ -77,53 +90,29 @@ class Api::V1::LeadsController < ApplicationController
       render json: { error: 'No matching leads found', status_code: 400 }, status: :bad_request
     end
   end
-
+  
   def export
     campaign = @current_user.campaigns.find_by(id: params[:campaign_id])
-    return render json: { error: 'Campaign not found', status_code: 400 }, status: :bad_request unless campaign
+    return render_error('Campaign not found') unless campaign
   
-    leads = if params[:select_all]
-              campaign.leads.includes(:personalization_messages)
-            else
-              ids = params[:ids]
-              return render json: { error: 'No lead IDs provided', status_code: 400 }, status: :bad_request if ids.blank?
-              campaign.leads.where(id: ids).includes(:personalization_messages)
-            end
+    leads = fetch_leads(campaign, params)
+    return render_error('No matching leads found') if leads.blank?
   
-    return render json: { error: 'No matching leads found', status_code: 400 }, status: :bad_request if leads.blank?
-    max_personalizations = leads.map { |lead| lead.personalization_messages.count }.max || 0
+    column_mappings = campaign.csv_column_mappings.order(:id)
+    return render_error('No column mappings found for this campaign') if column_mappings.blank?
   
-    csv_data = CSV.generate(headers: true) do |csv|
-      headers = ['ID', 'Full Name', 'Email', 'Phone', 'LinkedIn URL', 'Location', 'Company Name', 'Designation', 'Headline']
-      personalization_headers = (1..max_personalizations).map { |i| "Personalization #{i}" }
-      csv << headers + personalization_headers
+    csv_headers = column_mappings.map(&:csv_column_name)
+    max_personalizations = leads.map { |lead| lead.personalization_messages.size }.max || 0
+    personalization_headers = (1..max_personalizations).map { |i| "Personalization #{i}" }
   
-      leads.each do |lead|
-        base_data = [
-          lead.id,
-          lead.full_name,
-          lead.email,
-          lead.mobile,
-          lead.linkedin_url,
-          lead.location,
-          lead.company_name,
-          lead.designation,
-          lead.headline
-        ]
-  
-        personalizations = lead.personalization_messages.map(&:content)
-        padded_personalizations = personalizations + Array.new(max_personalizations - personalizations.size, nil)
-  
-        csv << base_data + padded_personalizations
-      end
-    end
+    csv_data = generate_csv(leads, column_mappings, csv_headers, personalization_headers, max_personalizations)
   
     send_data csv_data,
               filename: "campaign_#{campaign.id}_leads_#{Time.zone.now.strftime('%Y%m%d%H%M%S')}.csv",
-              type: 'text/csv'
+              type: 'text/csv; charset=utf-8',
+              disposition: 'attachment'
   end
   
-
   def personalization_messages
     lead = Lead.includes(:personalization_messages).find_by(id: params[:id])
 
@@ -141,8 +130,52 @@ class Api::V1::LeadsController < ApplicationController
       render json: { error: 'Lead not found', status_code: 400 }, status: :bad_request
     end
   end
+
+  def lead_headers
+    excluded_columns = %w[id created_at updated_at campaign_id title]
+    
+    headers = Lead.column_names
+                  .reject { |col| excluded_columns.include?(col) }
+                  .map do |col|
+                    {
+                      label: col.humanize.titleize,
+                      key: col
+                    }
+                  end                  
+  
+    render json: { headers: headers }, status: :ok
+  end
   
   private
+
+  def fetch_leads(campaign, params)
+    if params[:select_all]
+      campaign.leads.includes(:personalization_messages)
+    elsif params[:ids].present?
+      campaign.leads.where(id: params[:ids]).includes(:personalization_messages)
+    end
+  end
+  
+  def generate_csv(leads, mappings, headers, personalization_headers, max_personalizations)
+    "\uFEFF" + CSV.generate(headers: true) do |csv|
+      csv << headers + personalization_headers
+  
+      leads.each do |lead|
+        row = mappings.map { |m| safe_lead_field(lead, m.linkedin_field) }
+        personalizations = lead.personalization_messages.map(&:content)
+        row += personalizations + Array.new(max_personalizations - personalizations.size, nil)
+        csv << row
+      end
+    end
+  end
+  
+  def safe_lead_field(lead, field)
+    lead.respond_to?(field) ? lead.send(field) : nil
+  end
+  
+  def render_error(message)
+    render json: { error: message, status_code: 400 }, status: :bad_request
+  end
 
   def create_lead_from_linkedin(campaign, linkedin_url)
     scraped_data = LeadScraperService.new(linkedin_url).scrape.first

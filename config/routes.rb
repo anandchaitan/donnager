@@ -28,6 +28,7 @@ Rails.application.routes.draw do
         collection do
           post :create_bulk_lead
           post :export
+          get :lead_headers
         end
         member do
           get :personalization_messages
