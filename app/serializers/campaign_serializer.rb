@@ -6,5 +6,5 @@ class CampaignSerializer < ActiveModel::Serializer
              :created_at, 
              :updated_at
   has_many :leads
-  has_many :csv_column_mappings
+  has_many :csv_column_mappings, serializer: CsvColumnMappingSerializer
 end

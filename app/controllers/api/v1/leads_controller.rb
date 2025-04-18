@@ -54,12 +54,12 @@ class Api::V1::LeadsController < ApplicationController
     render json: {
       success: true,
       status_code: 200,
-      campaign: campaign,
-      created_leads: leads.map { |lead| ::LeadSerializer.new(lead) },
+      campaign: CampaignSerializer.new(campaign),
+      created_leads: leads.map { |lead| LeadSerializer.new(lead) },
       created_leads_count: leads.size,
       failed_leads_count: errors.size,
       failed_leads: errors
-    }, status: :created
+    }, status: :created    
   end
   
   def show
