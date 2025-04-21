@@ -36,6 +36,7 @@ Rails.application.routes.draw do
       end
       
       resources :campaigns, only: [:index, :show, :destroy]
+      resource :personalization_instructions, only: [:show, :update]
 
       resources :users, only: [:index] do
         collection do
