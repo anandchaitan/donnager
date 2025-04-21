@@ -1,12 +1,12 @@
 class Api::V1::PersonalizationInstructionsController < ApplicationController
   def show
     instruction = PersonalizationInstruction.instance
-  
+
     render json: {
       status_code: 200,
-      instructions: instruction.instructions
+      full_prompt: instruction.instructions
     }, status: :ok
-  end  
+  end
 
   def update
     instruction = PersonalizationInstruction.instance
