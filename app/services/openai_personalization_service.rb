@@ -11,6 +11,8 @@ class OpenaiPersonalizationService
     response = @client.chat(
       parameters: {
         model: "gpt-4o",
+        top_p: 1,
+        max_tokens: 2000,
         temperature: 0.7,
         messages: [
           { role: "system", content: "You are a helpful assistant." },

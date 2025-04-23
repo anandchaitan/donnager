@@ -7,10 +7,10 @@
 # be faster and is potentially less error prone than running all of your
 # migrations from scratch. Old migrations may fail to apply correctly if those
 # migrations use external dependencies or application code.
-#
+# 
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_04_21_064803) do
+ActiveRecord::Schema[7.2].define(version: 2025_04_23_074806) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -132,6 +132,11 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_21_064803) do
     t.bigint "campaign_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "post_1"
+    t.string "post_2"
+    t.string "post_3"
+    t.string "post_4"
+    t.string "post_5"
     t.index ["campaign_id"], name: "index_leads_on_campaign_id"
   end
 

@@ -3,20 +3,38 @@ require 'httparty'
 class LeadScraperService
   API_TOKEN = ENV['APIFY_API_TOKEN']
   BASE_URL = "https://api.apify.com/v2"
-  ACTOR_ID = "dev_fusion~linkedin-profile-scraper"
+  PROFILE_ACTOR_ID = "dev_fusion~linkedin-profile-scraper"
+  POSTS_ACTOR_ID = "apimaestro~linkedin-profile-posts"
 
   def initialize(linkedin_url)
     @linkedin_url = linkedin_url
   end
 
+  # Orchestration method
+  def scrape
+    profile_run_id = trigger_actor_run(PROFILE_ACTOR_ID)
+    profile_data = check_run_and_get_dataset(profile_run_id)
+    posts_run_id = trigger_actor_run(POSTS_ACTOR_ID)
+    posts_data = check_run_and_get_dataset(posts_run_id)
+    merged = merge_data(profile_data, posts_data)
+    merged
+  end
+
+  def merge_data(profile, posts)
+    posts_hash = {}
+    posts.first(5).each_with_index do |post, idx|
+      posts_hash["Post #{idx + 1}".to_sym] = post["text"] || ""
+    end
+    profile[0].merge(posts_hash)
+  end  
+
   # Step 1: Trigger the actor run using POST
-  def trigger_actor_run
-    run_input = {
-      "profileUrls" => [@linkedin_url]
-    }
+  def trigger_actor_run(actor_id)
+
+    run_input = ( actor_id == 'dev_fusion~linkedin-profile-scraper' ) ? { "profileUrls" => [ @linkedin_url ] } : { "username" => @linkedin_url }
 
     response = HTTParty.post(
-      "#{BASE_URL}/acts/#{ACTOR_ID}/runs?token=#{API_TOKEN}",
+      "#{BASE_URL}/acts/#{actor_id}/runs?token=#{API_TOKEN}",
       headers: { 'Content-Type' => 'application/json' },
       body: run_input.to_json
     )
@@ -82,9 +100,4 @@ class LeadScraperService
     end
   end
 
-  # Orchestration method
-  def scrape
-    run_id = trigger_actor_run
-    check_run_and_get_dataset(run_id)
-  end
 end
