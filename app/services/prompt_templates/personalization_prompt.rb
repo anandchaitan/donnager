@@ -24,11 +24,12 @@ module PromptTemplates
             "name": "...",
             "linkedin_url": "...",
             "personalization_1": "...",
-            "linkedin_personalization": "...",
             "personalization_2": "...",
             "personalization_3": "...",
             "personalization_4": "..."
-          }
+            "personalization_5": "..."
+            "personalization_6": "..."
+            }
   
           Important notes:
           - No emojis or strange characters.
