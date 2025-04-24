@@ -51,3 +51,6 @@ gem 'byebug'
 gem 'httparty'
 gem 'ruby-openai'
 gem 'activerecord-import'
+gem 'redis'
+gem 'kaminari'
+

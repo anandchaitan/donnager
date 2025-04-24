@@ -1,13 +1,13 @@
-#pp/controllers/api/v1/campaigns_controller.rb
 class Api::V1::CampaignsController < ApplicationController
   before_action :authorize_request
   before_action :set_campaign, only: [:show]
 
   def index
-    @campaigns = @current_user.campaigns.order(created_at: :desc)
+    @campaigns = @current_user.campaigns.order(created_at: :desc).page(params[:page]).per(10)
     render json: {
       campaigns: ActiveModelSerializers::SerializableResource.new(@campaigns, each_serializer: CampaignSerializer),
-      status_code: 200
+      status_code: 200,
+      meta: pagination_dict(@campaigns)
     }, status: :ok
   end
 
@@ -45,5 +45,14 @@ class Api::V1::CampaignsController < ApplicationController
 
   def set_campaign
     @campaign = @current_user.campaigns.find_by(id: params[:id])
+  end
+
+  def  pagination_dict(object)
+    {
+      current_page: object.current_page,
+      next_page: object.next_page,
+      total_pages: object.total_pages,
+      total_count: object.total_count,
+    }
   end
 end

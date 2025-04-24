@@ -16,52 +16,22 @@ class Api::V1::LeadsController < ApplicationController
   rescue StandardError => e
     render json: { error: e.message }, status: :unprocessable_entity
   end
-
+  
   def create_bulk_lead
     file = params[:file] || params[:File]
     return render json: { success: false, error: "No file uploaded" }, status: :bad_request if file.blank?
-  
+
     campaign_name = File.basename(file.original_filename, File.extname(file.original_filename))
-    campaign = @current_user.campaigns.create!(name: campaign_name)
-  
-    if params[:mappings].present?
-      begin
-        create_csv_column_mappings(campaign, params[:mappings])
-      rescue => e
-        return render json: {
-          success: false,
-          error: "Invalid mappings",
-          details: e.message,
-          status_code: 400
-        }, status: :bad_request
-      end
-    end
-  
-    leads, errors = [], []
-  
-    CSV.foreach(file.tempfile, headers: true) do |row|
-      linkedin_url = (row['URL'] || row['ULR'])&.strip
-      next if linkedin_url.blank?
-  
-      begin
-        lead = create_lead_from_linkedin(campaign, linkedin_url)
-        leads << lead
-      rescue => e
-        errors << { linkedin_url: linkedin_url, error: e.message }
-      end
-    end
-  
-    render json: {
-      success: true,
-      status_code: 200,
-      campaign: campaign,
-      created_leads: leads.map { |lead| ::LeadSerializer.new(lead) },
-      created_leads_count: leads.size,
-      failed_leads_count: errors.size,
-      failed_leads: errors
-    }, status: :created    
+    campaign = @current_user.campaigns.create!(name: campaign_name, status: :pending)
+
+    temp_file_path = Rails.root.join("tmp", "#{SecureRandom.uuid}_#{file.original_filename}")
+    File.open(temp_file_path, 'wb') { |f| f.write(file.read) }
+
+    CampaignLeadImportJob.perform_later(campaign.id, temp_file_path.to_s, params[:mappings])
+
+    render json: { success: true, message: "Campaign created and processing started", campaign_id: campaign }
   end
-  
+
   def show
     lead = Lead.find(params[:id])
     render json: { lead: ::LeadSerializer.new(lead) }, status: :ok
@@ -177,27 +147,5 @@ class Api::V1::LeadsController < ApplicationController
     render json: { error: message, status_code: 400 }, status: :bad_request
   end
 
-  def create_lead_from_linkedin(campaign, linkedin_url)
-    scraped_data = LeadScraperService.new(linkedin_url).scrape
-    campaign.leads.create!(
-      linkedin_url: linkedin_url,
-      first_name: scraped_data['firstName'],
-      last_name: scraped_data['lastName'],
-      full_name: "#{scraped_data['firstName']} #{scraped_data['lastName']}",
-      headline: scraped_data['headline'],
-      location: scraped_data['location'],
-      about: scraped_data['summary'],
-      email: scraped_data['email'],
-      mobile: scraped_data['phone'],
-      company_name: scraped_data['companyName'],
-      designation: scraped_data['jobTitle'],
-      title: scraped_data['jobTitle'],
-      experiences: scraped_data['experiences'],
-      post_1: scraped_data[:"Post 1"],
-      post_2: scraped_data[:"Post 2"],
-      post_3: scraped_data[:"Post 3"],
-      post_4: scraped_data[:"Post 4"],
-      post_5: scraped_data[:"Post 5"]
-    )
-  end
 end
+
