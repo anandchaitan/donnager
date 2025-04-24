@@ -7,6 +7,10 @@ class User < ApplicationRecord
 
   has_one :company, dependent: :destroy
   has_many :campaigns, dependent: :destroy
+  
+  has_many :user_personalized_messages
+  has_many :personalization_messages, through: :user_personalized_messages
+
   has_one_attached :profile_image
 
   def generate_verification_token

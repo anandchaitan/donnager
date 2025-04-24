@@ -47,6 +47,7 @@ Rails.application.routes.draw do
           get 'show', to: 'users#show'
         end
       end
+      resources :user_personalized_messages, only: [:create, :update]
     end
   end
 end
