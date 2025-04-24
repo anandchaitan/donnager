@@ -143,7 +143,7 @@ class Api::V1::LeadsController < ApplicationController
                     }
                   end                  
   
-    render json: { headers: headers }, status: :ok
+    render json: { headers: headers, status_code: 200 }, status: :ok
   end
   
   private
