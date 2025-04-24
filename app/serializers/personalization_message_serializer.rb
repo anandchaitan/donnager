@@ -1,4 +1,4 @@
 class PersonalizationMessageSerializer < ActiveModel::Serializer
-    attributes :id :content
+    attributes :id, :content
 end
     
