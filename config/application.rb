@@ -29,5 +29,9 @@ module Donnager
     # Skip views, helpers and assets when generating a new resource.
     config.api_only = true
     config.active_job.queue_adapter = :sidekiq
+    # Enable cookies and sessions for Sidekiq::Web
+    config.middleware.use ActionDispatch::Cookies
+    config.middleware.use ActionDispatch::Session::CookieStore, key: '123456'
+
   end
 end
