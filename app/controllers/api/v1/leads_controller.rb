@@ -12,7 +12,7 @@ class Api::V1::LeadsController < ApplicationController
     campaign = @current_user.campaigns.create!(name: "Manual - #{Time.now.to_i}")
     lead = create_lead_from_linkedin(campaign, linkedin_url)
 
-    render json: { lead: ::LeadSerializer.new(lead) }, status: :created
+    render json: { lead: ::LeadSerializer.new(lead) , status_code: 200 }, status: :created
   rescue StandardError => e
     render json: { error: e.message }, status: :unprocessable_entity
   end
