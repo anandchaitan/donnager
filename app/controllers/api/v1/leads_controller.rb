@@ -93,7 +93,8 @@ class Api::V1::LeadsController < ApplicationController
       render json: {
         personalization_messages: ActiveModelSerializers::SerializableResource.new(
           messages,
-          each_serializer: PersonalizationMessageSerializer
+          each_serializer: PersonalizationMessageSerializer,
+          params: { current_user: @current_user&.id }
         ),
         status_code: 200
       }, status: :ok
