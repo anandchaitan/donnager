@@ -4,7 +4,18 @@ class CampaignSerializer < ActiveModel::Serializer
              :name, 
              :status, 
              :created_at, 
-             :updated_at
+             :updated_at,
+             :error_count,
+             :completed_count
+
   has_many :leads
   has_many :csv_column_mappings, serializer: CsvColumnMappingSerializer
+
+  def error_count
+    object.leads.where.not(error_message: nil).count
+  end
+
+  def completed_count
+    object.leads.where(error_message: nil).count
+  end
 end
