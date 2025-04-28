@@ -7,10 +7,10 @@
 # be faster and is potentially less error prone than running all of your
 # migrations from scratch. Old migrations may fail to apply correctly if those
 # migrations use external dependencies or application code.
-# 
+#
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_04_23_074806) do
+ActiveRecord::Schema[7.2].define(version: 2025_04_25_085341) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -137,6 +137,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_23_074806) do
     t.string "post_3"
     t.string "post_4"
     t.string "post_5"
+    t.string "error_message"
     t.index ["campaign_id"], name: "index_leads_on_campaign_id"
   end
 
@@ -175,6 +176,16 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_23_074806) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "user_personalized_messages", force: :cascade do |t|
+    t.boolean "like_status"
+    t.bigint "user_id", null: false
+    t.bigint "personalization_message_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["personalization_message_id"], name: "index_user_personalized_messages_on_personalization_message_id"
+    t.index ["user_id"], name: "index_user_personalized_messages_on_user_id"
+  end
+
   create_table "users", force: :cascade do |t|
     t.string "first_name"
     t.string "last_name"
@@ -204,4 +215,6 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_23_074806) do
   add_foreign_key "leads", "campaigns"
   add_foreign_key "personalization_limits", "companies"
   add_foreign_key "personalization_messages", "leads"
+  add_foreign_key "user_personalized_messages", "personalization_messages"
+  add_foreign_key "user_personalized_messages", "users"
 end
