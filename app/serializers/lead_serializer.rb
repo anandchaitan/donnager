@@ -13,6 +13,7 @@ class LeadSerializer < ActiveModel::Serializer
              :designation,
              :title,
              :experiences,
+             :error_message,
              :post_1,
              :post_2,
              :post_3,
