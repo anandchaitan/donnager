@@ -48,6 +48,10 @@ Rails.application.routes.draw do
         end
       end
       resources :user_personalized_messages, only: [:create, :update]
+      resources :plans, only: [:index] do
+          get :my_plan, on: :collection
+      end
+      resources :subscriptions, only: [:create, :update, :show]
     end
   end
 end

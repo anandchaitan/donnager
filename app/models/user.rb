@@ -10,8 +10,16 @@ class User < ApplicationRecord
   
   has_many :user_personalized_messages
   has_many :personalization_messages, through: :user_personalized_messages
+  has_many :subscriptions, dependent: :destroy
 
   has_one_attached :profile_image
+  has_one :active_subscription, -> { where("end_date > ?", Time.current).order(end_date: :desc) }, class_name: 'Subscription'
+
+  after_create :assign_free_plan
+
+  def current_credits
+    active_subscription&.credits_remaining || 0
+  end
 
   def generate_verification_token
     self.verification_token = SecureRandom.hex(10) if verification_token.blank?
@@ -25,5 +33,19 @@ class User < ApplicationRecord
   def verify_reset_token!(token)
     return false if self.reset_password_token != token || reset_password_sent_at < 2.hours.ago
     update(reset_password_token: nil)
+  end
+
+  private
+
+  def assign_free_plan
+    plan = Plan.find_by(name: "Free")
+    subscriptions.create!(
+      plan: plan,
+      billing_cycle: "monthly",
+      start_date: Time.current,
+      end_date: 1.month.from_now,
+      credits_remaining: plan.credits,
+      status: "active"
+    )
   end
 end
