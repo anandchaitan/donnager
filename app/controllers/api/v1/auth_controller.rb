@@ -22,7 +22,7 @@ class Api::V1::AuthController < ApplicationController
   end  
 
   def sign_in
-    user = User.find_by(email: params[:email])
+    user = User.find_by(email: params[:email]&.downcase)
     if user&.authenticate(params[:password])
       if user.email_verified
         token = JsonWebToken.encode(user_id: user.id)
