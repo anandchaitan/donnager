@@ -6,8 +6,6 @@ class CampaignLeadImportJob < ApplicationJob
 
   def perform(campaign_id, file_path, mappings)
     campaign = Campaign.find(campaign_id)
-    errors = []
-    leads = []
 
     begin
       create_csv_column_mappings(campaign, mappings) if mappings.present?
@@ -22,13 +20,12 @@ class CampaignLeadImportJob < ApplicationJob
 
       begin
         lead = create_lead_from_linkedin(campaign, linkedin_url)
-        leads << lead
       rescue => e
-        errors << { linkedin_url: linkedin_url, error: e.message }
+        lead = campaign.leads.create(linkedin_url: linkedin_url, error_message: "Invalid LinkedIn URL - #{e.message}")
       end
     end
 
-    campaign.update(status: errors.any? ? :failed : :completed)
+    campaign.update(status: :completed)
   end
 
   def create_lead_from_linkedin(campaign, linkedin_url)
