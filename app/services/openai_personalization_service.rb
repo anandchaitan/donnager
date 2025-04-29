@@ -1,5 +1,4 @@
 require 'openai'
-require_relative './prompt_templates/personalization_prompt'
 
 class OpenaiPersonalizationService
   def initialize(profile_data)
@@ -9,15 +8,42 @@ class OpenaiPersonalizationService
 
   def generate_personalizations
     instruction = PersonalizationInstruction.instance
-    dynamic_instructions = instruction.instructions.to_s.strip
-
-    full_prompt = <<~PROMPT
-      #{PromptTemplates::PersonalizationPrompt.base}
-
-      #{dynamic_instructions.empty? ? '' : "Additional User Instructions:\n#{dynamic_instructions}"}
-
-      #{PromptTemplates::PersonalizationPrompt.rules}
-    PROMPT
+  
+    full_prompt = if instruction.instructions.present?
+                    instruction.instructions.strip
+                  else
+                    <<~PROMPT
+                      Please write five variations of a personalized icebreaker per person for my cold outreach.
+  
+                      - The first variation will be used as an icebreaker in a cold email.
+                      - The second variation should be used in a LinkedIn invite (keep this under the 200 character limit).
+                      - The next three are personalized icebreakers for follow-up cold emails in the same sequence.
+  
+                      Use the LinkedIn posts provided (1–5) as the primary source of information for personalizations. If there are no posts, fall back to using headline, about info, education, work history, and achievements.
+  
+                      Don't include the recipient's name or greeting — just the message.
+                      Be succinct, casual, and use a Spartan tone of voice.
+  
+                      Format your response in JSON as:
+                      {
+                        "name": "...",
+                        "linkedin_url": "...",
+                        "personalization_1": "...",
+                        "personalization_2": "...",
+                        "personalization_3": "...",
+                        "personalization_4": "...",
+                        "personalization_5": "...",
+                        "personalization_6": "..."
+                      }
+  
+                      Important notes:
+                      - No emojis or strange characters.
+                      - Each personalization should focus on a different insight.
+                      - LinkedIn request personalization should NOT be blank.
+                      - Always end each message with: "Would love to connect."
+                      - Our company is Beaconer. You may optionally reference it in follow-ups but not the first message or LinkedIn personalization.
+                    PROMPT
+                  end
 
     response = @client.chat(
       parameters: {
@@ -34,12 +60,5 @@ class OpenaiPersonalizationService
     )
 
     response.dig("choices", 0, "message", "content")
-  end
-
-  private
-
-  def build_prompt
-    instruction = PersonalizationInstruction.instance
-    instruction.instructions.to_s.strip
   end
 end
