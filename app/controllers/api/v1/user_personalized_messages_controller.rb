@@ -23,7 +23,7 @@ class Api::V1::UserPersonalizedMessagesController < ApplicationController
 
   def update
   	if @personalized_message.update(content: params["content"])
-      render json: @personalized_message, status: :ok
+      render json: { personalized_message: PersonalizationMessageSerializer.new(@personalized_message), status_code: 200 }, status: :ok
     else
       render json: @personalized_message.errors, status: :unprocessable_entity
     end
