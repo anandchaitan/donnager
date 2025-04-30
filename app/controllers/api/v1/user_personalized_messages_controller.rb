@@ -7,14 +7,14 @@ class Api::V1::UserPersonalizedMessagesController < ApplicationController
 
     if @user_personalized_message.present?
       if @user_personalized_message.update(like_status: params["like_status"])
-        render json: @user_personalized_message, status: :ok
+        render json: { user_personalized_message: @user_personalized_message , status_code: 200 }, status: :ok
       else
         render json: @user_personalized_message.errors, status: :unprocessable_entity
       end
     else
       @user_personalized_message = UserPersonalizedMessage.new(like_status: params["like_status"],user_id: @current_user.id, personalization_message_id: @personalized_message.id)
       if @user_personalized_message.save
-        render json: @user_personalized_message, status: :created
+        render json: { user_personalized_message: @user_personalized_message , status_code: 200 }, status: :created
       else
         render json: @user_personalized_message.errors, status: :unprocessable_entity
       end
