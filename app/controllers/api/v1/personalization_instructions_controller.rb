@@ -47,7 +47,7 @@ class Api::V1::PersonalizationInstructionsController < ApplicationController
   
   def update
     instruction = PersonalizationInstruction.instance
-    instruction.instructions = params[:instructions]
+    instruction.instructions = params[:instructions].gsub(/\A"|"\Z/, '')
 
     if instruction.save
       render json: {
