@@ -19,6 +19,10 @@ class LeadSerializer < ActiveModel::Serializer
              :post_3,
              :post_4,
              :post_5
+             :personalization_messages
 
-             has_many :personalization_messages, serializer: PersonalizationMessageSerializer
+             #has_many :personalization_messages, serializer: PersonalizationMessageSerializer
+  def personalization_messages
+    ActiveModelSerializers::SerializableResource.new(object.personalization_messages,each_serializer: PersonalizationMessageSerializer,params: @instance_options[:params])
+  end             
 end

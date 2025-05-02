@@ -34,7 +34,7 @@ class Api::V1::UserPersonalizedMessagesController < ApplicationController
   def personalized_message
     @personalized_message = PersonalizationMessage.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    render json: { message: 'Personalization Message not found.' }, status: :not_found
+    render json: { message: 'Personalization Message not found.', status_code: 400 }, status: :not_found
   end
 
   def find_user_personalized_message

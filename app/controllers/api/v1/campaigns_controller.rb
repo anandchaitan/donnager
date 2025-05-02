@@ -4,7 +4,7 @@ class Api::V1::CampaignsController < ApplicationController
 
   def index
     campaigns = @current_user.campaigns
-    campaigns = campaigns.where("name LIKE ?", "%#{params[:query]}%" ) if params[:query].present?
+    campaigns = campaigns.where("name ILIKE ?", "%#{params[:query]}%" ) if params[:query].present?
     @campaigns = campaigns.order(created_at: :desc).page(params[:page]).per( params[:per_page] || 9 )
     render json: {
       campaigns: ActiveModelSerializers::SerializableResource.new(@campaigns, each_serializer: CampaignSerializer),

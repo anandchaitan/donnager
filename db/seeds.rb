@@ -1,4 +1,4 @@
-# ✅ Seed Industries Only (No Key Problems)
+# Seed Industries Only (No Key Problems)
 industries_data = [
   { name: "Manufacturing" },
   { name: "Healthcare" },
@@ -10,10 +10,10 @@ industries_data.each do |industry_data|
   Industry.find_or_create_by!(name: industry_data[:name])
 end
 
-puts "✅ Seeded industries successfully!"
+puts "Seeded industries successfully!"
 
 
-# ✅ Seed Personalization Tones (no custom_tones yet)
+# Seed Personalization Tones (no custom_tones yet)
 personalization_tones_data = [
   { name: "Professional" },
   { name: "Casual" },
@@ -25,7 +25,7 @@ personalization_tones_data.each do |tone_data|
   PersonalizationTone.find_or_create_by!(name: tone_data[:name])
 end
 
-puts "✅ Seeded personalization tones successfully!"
+puts "Seeded personalization tones successfully!"
 
 
 
@@ -49,7 +49,7 @@ PersonalizationTone.all.each do |personalization_tone|
   end
 end
 
-puts "✅ Seeded custom tones without company"
+puts "Seeded custom tones without company"
 
 priority_rankings = [
   { name: 'LinkedIn Profile'},
@@ -63,4 +63,84 @@ priority_rankings.each do |ranking|
   PriorityRanking.find_or_create_by!(name: ranking[:name])
 end
 
-puts "✅ Seeded priority rankings"
+puts "Seeded priority rankings"
+
+puts "Creating plans....."
+
+plans = [
+  {
+    name: "Free",
+    monthly_price: 0,
+    yearly_price: 0,
+    credits: 200,
+    features: [
+      "10 AI emails/day",
+      "Basic templates",
+      "Single user access",
+      "Limited personalization"
+    ],
+    default: true
+  },
+  {
+    name: "Starter",
+    monthly_price: 59,
+    yearly_price: 590,
+    credits: 10_000,
+    features: [
+      "50 AI emails/day",
+      "Customizable templates",
+      "Email scheduling",
+      "1 Integration",
+      "Performance tracking"
+    ]
+  },
+  {
+    name: "Core",
+    monthly_price: 99,
+    yearly_price: 990,
+    credits: 40_000,
+    features: [
+      "200 AI emails/day",
+      "Advanced personalization",
+      "Automated follow-ups",
+      "Multiple integrations",
+      "Team (Up to 3)"
+    ]
+  },
+  {
+    name: "Pro",
+    monthly_price: 199,
+    yearly_price: 1990,
+    credits: 100_000,
+    features: [
+      "Custom AI Personalization",
+      "Dedicated Account Manager",
+      "API Integrations",
+      "Security Compliance",
+      "Unlimited team members"
+    ]
+  },
+  {
+    name: "Enterprise",
+    monthly_price: nil,
+    yearly_price: nil,
+    credits: nil,
+    features: [
+      "Custom AI models",
+      "Dedicated Manager",
+      "API & Integrations",
+      "Security & Compliance",
+      "Unlimited team members"
+    ]
+  }
+]
+
+plans.each do |plan|
+  Plan.find_or_create_by!(name: plan[:name]) do |p|
+    p.monthly_price = plan[:monthly_price]
+    p.yearly_price = plan[:yearly_price]
+    p.credits = plan[:credits]
+    p.features = plan[:features]
+    p.default = plan[:default] || false
+  end
+end

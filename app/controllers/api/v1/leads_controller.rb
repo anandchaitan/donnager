@@ -30,12 +30,12 @@ class Api::V1::LeadsController < ApplicationController
 
     CampaignLeadImportJob.perform_later(campaign.id, temp_file_path.to_s, params[:mappings])
 
-    render json: { success: true, message: "Campaign created and processing started", campaign_id: campaign }
+    render json: { success: true, message: "Campaign created and processing started", campaign_id: campaign, status_code: 200 }
   end
 
   def show
     lead = Lead.find(params[:id])
-    render json: { lead: ::LeadSerializer.new(lead) }, status: :ok
+    render json: { lead: ::LeadSerializer.new(lead,params: {current_user: @current_user&.id }) }, status: :ok
   rescue ActiveRecord::RecordNotFound
     render json: { error: "Lead not found" }, status: :not_found
   end

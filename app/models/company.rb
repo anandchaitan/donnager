@@ -17,6 +17,8 @@ class Company < ApplicationRecord
   has_many :personalization_limits, dependent: :destroy
 
   after_create :create_personalization_limits_and_default_priority_rankings
+  before_save :scrap_user_linkedin_profile
+
 
   accepts_nested_attributes_for :personalization_limits, allow_destroy: true
   accepts_nested_attributes_for :companies_priority_rankings, allow_destroy: true
@@ -27,7 +29,31 @@ class Company < ApplicationRecord
     create_personalization_limits
   end
 
-
+  def scrap_user_linkedin_profile
+    scraped_data = LeadScraperService.new(self.linkedin_url).scrape
+    LinkedinProfile.create!(
+      user_id: self.user_id,
+      linkedin_url: linkedin_url,
+      first_name: scraped_data['firstName'],
+      last_name: scraped_data['lastName'],
+      full_name: "#{scraped_data['firstName']} #{scraped_data['lastName']}",
+      headline: scraped_data['headline'],
+      location: scraped_data['location'],
+      about: scraped_data['summary'],
+      email: scraped_data['email'],
+      mobile: scraped_data['phone'],
+      company_name: scraped_data['companyName'],
+      designation: scraped_data['jobTitle'],
+      title: scraped_data['jobTitle'],
+      experiences: scraped_data['experiences'],
+      post_1: scraped_data[:"Post 1"],
+      post_2: scraped_data[:"Post 2"],
+      post_3: scraped_data[:"Post 3"],
+      post_4: scraped_data[:"Post 4"],
+      post_5: scraped_data[:"Post 5"]
+    )
+  end
+  
   def create_default_priority_rankings
     PriorityRanking.all.each do |priority_ranking|
       companies_priority_rankings.create(
