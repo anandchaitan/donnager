@@ -53,9 +53,7 @@ class LeadScraperService
     attempts = 0
     max_attempts = 3
     while attempts < max_attempts
-      
       attempts += 1
-      
       response = HTTParty.get(
         "#{BASE_URL}/actor-runs/#{run_id}?token=#{API_TOKEN}",
         headers: { 'Content-Type' => 'application/json' }
@@ -79,11 +77,6 @@ class LeadScraperService
       end
     end
   
-    items = dataset_response.parsed_response
-    raise "No data found in Apify dataset" if items.blank?
-  
-    items.first.symbolize_keys
-
     raise "Maximum attempts (#{max_attempts}) reached. Run did not succeed."
 
   rescue HTTParty::Error => e
