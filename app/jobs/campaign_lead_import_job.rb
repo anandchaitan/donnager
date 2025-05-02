@@ -14,7 +14,7 @@ class CampaignLeadImportJob < ApplicationJob
       raise e
     end
 
-    CSV.foreach(file_path, headers: true) do |row|
+    CSV.foreach(file_path, headers: true, header_converters: lambda { |h| h.strip } ) do |row|
       linkedin_url = (row['LinkedIn'] || row['URL'])&.strip
       next if linkedin_url.blank?
 
