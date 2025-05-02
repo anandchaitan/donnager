@@ -17,7 +17,7 @@ class Company < ApplicationRecord
   has_many :personalization_limits, dependent: :destroy
 
   after_create :create_personalization_limits_and_default_priority_rankings
-  before_save :scrap_user_linkedin_profile
+  #before_save :scrap_user_linkedin_profile
 
 
   accepts_nested_attributes_for :personalization_limits, allow_destroy: true
@@ -53,7 +53,7 @@ class Company < ApplicationRecord
       post_5: scraped_data[:"Post 5"]
     )
   end
-  
+
   def create_default_priority_rankings
     PriorityRanking.all.each do |priority_ranking|
       companies_priority_rankings.create(
