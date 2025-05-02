@@ -8,8 +8,8 @@ class Api::V1::LeadsController < ApplicationController
   def create
     linkedin_url = params[:linkedin_url]
     raise ActionController::BadRequest, "Missing LinkedIn URL" if linkedin_url.blank?
-
-    campaign = @current_user.campaigns.find_by(params[:campaign_id])
+    
+    campaign = @current_user.campaigns.find_by_id(params[:campaign_id])
     campaign = @current_user.campaigns.create!(name: "Manual - #{Time.now.to_i}") unless campaign
     lead = create_lead_from_linkedin(campaign, linkedin_url)
 
