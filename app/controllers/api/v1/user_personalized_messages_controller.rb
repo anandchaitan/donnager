@@ -1,7 +1,7 @@
 class Api::V1::UserPersonalizedMessagesController < ApplicationController
   before_action :authorize_request
   before_action :find_user_personalized_message, only: [:create]
-  before_action :personalized_message, only: [:create,:update]
+  before_action :set_personalized_message, only: [:create,:update]
 
   def create
 
@@ -31,8 +31,8 @@ class Api::V1::UserPersonalizedMessagesController < ApplicationController
 
   private
 
-  def personalized_message
-    @personalized_message = PersonalizationMessage.find(params[:id])
+  def set_personalization_message
+    @personalization_message = PersonalizationMessage.joins(lead: { campaign: :user }).where(campaigns: { user_id: @current_user.id }).find(params[:id])
   rescue ActiveRecord::RecordNotFound
     render json: { message: 'Personalization Message not found.', status_code: 400 }, status: :not_found
   end
