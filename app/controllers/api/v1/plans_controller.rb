@@ -3,7 +3,7 @@ class Api::V1::PlansController < ApplicationController
 
 	def index
 		plans = Plan.all
-		render json: plans
+		render json: { plans: plans, staus_code: 200 }, status: :ok
 	end
 
 	def my_plan
