@@ -3,9 +3,12 @@ class Api::V1::PlansController < ApplicationController
 
 	def index
 		plans = Plan.all
-		render json: { plans: plans, status_code: 200 }, status: :ok
+		render json: {
+			plans: ActiveModelSerializers::SerializableResource.new(plans, each_serializer: PlanSerializer, current_user: @current_user),
+			status_code: 200
+		}, status: :ok
 	end
-
+	
 	def my_plan
 		@plan = @current_user.subscriptions
 		render json: @plan

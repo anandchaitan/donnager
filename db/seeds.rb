@@ -71,6 +71,8 @@ plans = [
   {
     name: "Free",
     monthly_price: 0,
+    stripe_monthly_price_id: "",
+    stripe_yearly_price_id: "",
     yearly_price: 0,
     credits: 200,
     features: [
@@ -85,6 +87,8 @@ plans = [
     name: "Starter",
     monthly_price: 59,
     yearly_price: 590,
+    stripe_monthly_price_id: "price_1RMOs5CMEr6FyDj3HkIFK94u",
+    stripe_yearly_price_id: "price_1RMOtKCMEr6FyDj3cG006oKK",
     credits: 10_000,
     features: [
       "50 AI emails/day",
@@ -99,6 +103,8 @@ plans = [
     monthly_price: 99,
     yearly_price: 990,
     credits: 40_000,
+    stripe_monthly_price_id: "price_1RMTLDCMEr6FyDj3UFVrnoHY",
+    stripe_yearly_price_id: "price_1RMTM2CMEr6FyDj31nNGFhFO",
     features: [
       "200 AI emails/day",
       "Advanced personalization",
@@ -112,6 +118,8 @@ plans = [
     monthly_price: 199,
     yearly_price: 1990,
     credits: 100_000,
+    stripe_monthly_price_id: "price_1RMTN9CMEr6FyDj3LpOOn5aO",
+    stripe_yearly_price_id: "price_1RMTMRCMEr6FyDj3FsfWB6zi",
     features: [
       "Custom AI Personalization",
       "Dedicated Account Manager",
@@ -139,6 +147,8 @@ plans.each do |plan|
   Plan.find_or_create_by!(name: plan[:name]) do |p|
     p.monthly_price = plan[:monthly_price]
     p.yearly_price = plan[:yearly_price]
+    p.stripe_monthly_price_id = plan[:stripe_monthly_price_id]
+    p.stripe_yearly_price_id = plan[:stripe_yearly_price_id]
     p.credits = plan[:credits]
     p.features = plan[:features]
     p.default = plan[:default] || false

@@ -51,7 +51,11 @@ Rails.application.routes.draw do
       resources :plans, only: [:index] do
           get :my_plan, on: :collection
       end
-      resources :subscriptions, only: [:create, :update, :show]
+      resources :subscriptions, only: [:create, :update, :show] do 
+        post :create_intent, on: :collection
+      end
+      resources :billing_details, only: [:create, :show]
+
     end
   end
 end

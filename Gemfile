@@ -53,4 +53,5 @@ gem 'ruby-openai'
 gem 'activerecord-import'
 gem 'redis'
 gem 'kaminari'
-
+gem 'stripe'
+gem 'stripe_event'

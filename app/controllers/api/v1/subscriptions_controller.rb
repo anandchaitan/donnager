@@ -1,29 +1,66 @@
 class Api::V1::SubscriptionsController < ApplicationController
   before_action :authorize_request
-  before_action :find_plan, only: [:create]
+  #before_action :find_plan, only: [:create]
+  #skip_before_action :verify_authenticity_token, only: [:stripe_webhooks]
+
 
   def index
     render json: @current_user.subscriptions.order(start_date: :desc), include: :plan
   end
 
-  def create
-    plan = Plan.find(params[:subscription][:plan_id])
-    cycle = params[:subscription][:billing_cycle] || "monthly"
+  def create_intent
+    plan = Plan.find(params[:plan_id])
+    amount = plan.monthly_price * 100 # convert to cents
 
-    sub = @current_user.subscriptions.create!(
-      plan: plan,
-      billing_cycle: cycle,
-      start_date: Time.current,
-      end_date: cycle == "yearly" ? 1.year.from_now : 1.month.from_now,
-      credits_remaining: cycle == "yearly" ? plan.credits : plan.credits,
-      status: "active"
+    payment_intent = Stripe::PaymentIntent.create(
+      amount: amount.to_i,
+      currency: 'usd',
+      customer: @current_user.stripe_customer_id,
+      automatic_payment_methods: { enabled: true },
+      setup_future_usage: 'off_session' # saves card for later use
     )
 
-    @current_user.subscriptions.where.not(id: sub.id).where(status: "active").update_all(status: "expired")
+    render json: { client_secret: payment_intent.client_secret, status_code: 200 }, status: :ok
+  rescue => e
+    render json: { error: e.message }, status: :unprocessable_entity
+  end 
 
-    render json: sub, include: :plan
+  def create
+    plan = Plan.find(params[:plan_id])
+    payment_intent_id = params[:payment_intent_id]
+
+    # Retrieve the payment intent to confirm the payment status
+    payment_intent = Stripe::PaymentIntent.retrieve(payment_intent_id)
+
+    if payment_intent.status == 'succeeded'
+      # Create the subscription only if the payment succeeded
+      stripe_price_id = params[:price_id] # Use the correct price ID
+
+      # Create the subscription on Stripe
+      subscription = Stripe::Subscription.create({
+        customer: @current_user.stripe_customer_id,
+        items: [{ price: stripe_price_id }],
+        default_payment_method: payment_intent.payment_method, # Use the payment method from PaymentIntent
+        payment_behavior: 'allow_incomplete',
+        expand: ['latest_invoice']
+      })
+
+      # Save subscription details in your database
+      local_subscription = @current_user.subscriptions.create!(
+        plan_id: plan.id,
+        stripe_subscription_id: subscription.id,
+        status: subscription.status,
+        billing_cycle: params[:billing_cycle]
+      )
+
+      render json: { subscription: local_subscription, status_code: 200 }
+    else
+      render json: { error: 'Payment not successful' }, status: :unprocessable_entity
+    end
+  rescue => e
+    render json: { error: e.message }, status: :unprocessable_entity
   end
-
+      
   private
 
   def find_plan

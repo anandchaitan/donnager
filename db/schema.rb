@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_04_25_085341) do
+ActiveRecord::Schema[7.2].define(version: 2025_05_08_123533) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -68,6 +68,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_25_085341) do
     t.bigint "user_id", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "linkedin_url"
     t.index ["industry_id"], name: "index_companies_on_industry_id"
     t.index ["personalization_tone_id"], name: "index_companies_on_personalization_tone_id"
     t.index ["user_id"], name: "index_companies_on_user_id"
@@ -141,6 +142,33 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_25_085341) do
     t.index ["campaign_id"], name: "index_leads_on_campaign_id"
   end
 
+  create_table "linkedin_profiles", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "linkedin_url"
+    t.string "first_name"
+    t.string "last_name"
+    t.string "full_name"
+    t.string "headline"
+    t.string "location"
+    t.text "about"
+    t.string "email"
+    t.string "mobile"
+    t.jsonb "experiences"
+    t.string "company_name"
+    t.string "designation"
+    t.string "title"
+    t.bigint "campaign_id"
+    t.string "post_1"
+    t.string "post_2"
+    t.string "post_3"
+    t.string "post_4"
+    t.string "post_5"
+    t.string "error_message"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_linkedin_profiles_on_user_id"
+  end
+
   create_table "personalization_instructions", force: :cascade do |t|
     t.text "instructions"
     t.datetime "created_at", null: false
@@ -170,10 +198,38 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_25_085341) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "plans", force: :cascade do |t|
+    t.string "name"
+    t.decimal "monthly_price"
+    t.decimal "yearly_price"
+    t.integer "credits"
+    t.text "features", array: true
+    t.boolean "default", default: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "stripe_monthly_price_id"
+    t.string "stripe_yearly_price_id"
+  end
+
   create_table "priority_rankings", force: :cascade do |t|
     t.string "name"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "subscriptions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "plan_id", null: false
+    t.string "status"
+    t.datetime "start_date"
+    t.datetime "end_date"
+    t.string "billing_cycle"
+    t.integer "credits_remaining"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.string "stripe_subscription_id"
+    t.index ["plan_id"], name: "index_subscriptions_on_plan_id"
+    t.index ["user_id"], name: "index_subscriptions_on_user_id"
   end
 
   create_table "user_personalized_messages", force: :cascade do |t|
@@ -198,6 +254,14 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_25_085341) do
     t.boolean "is_onboarded", default: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "billing_name"
+    t.string "billing_email"
+    t.string "billing_city"
+    t.string "billing_address_line1"
+    t.string "billing_zipcode"
+    t.string "billing_country"
+    t.string "billing_state"
+    t.string "stripe_customer_id"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -213,8 +277,11 @@ ActiveRecord::Schema[7.2].define(version: 2025_04_25_085341) do
   add_foreign_key "csv_column_mappings", "campaigns"
   add_foreign_key "custom_tones", "personalization_tones"
   add_foreign_key "leads", "campaigns"
+  add_foreign_key "linkedin_profiles", "users"
   add_foreign_key "personalization_limits", "companies"
   add_foreign_key "personalization_messages", "leads"
+  add_foreign_key "subscriptions", "plans"
+  add_foreign_key "subscriptions", "users"
   add_foreign_key "user_personalized_messages", "personalization_messages"
   add_foreign_key "user_personalized_messages", "users"
 end
