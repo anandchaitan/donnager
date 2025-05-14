@@ -1,5 +1,5 @@
 class UserMailer < ApplicationMailer
-  default from: 'no-reply@example.com'
+  default from: 'anuragyuvasoft297@gmail.com'
 
   def verification_email(user)
     @user = user

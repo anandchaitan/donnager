@@ -41,8 +41,8 @@ Rails.application.configure do
     address: 'smtp.gmail.com',     # Correct SMTP server
     port: 587,                     # Use 587 for TLS, 465 for SSL
     domain: 'gmail.com',           # Correct domain
-    user_name: ENV['SMTP_USERNAME'],
-    password: ENV['SMTP_PASSWORD'],
+    user_name: "anuragyuvasoft297@gmail.com",
+    password: "tknttuubkfwlaype",
     authentication: 'plain',
     enable_starttls_auto: true
   }
