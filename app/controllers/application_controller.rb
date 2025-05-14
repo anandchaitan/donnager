@@ -28,4 +28,13 @@ def authorize_request
     end
   end
 
+  def authorize_admin!
+    unless @current_user&.role == 'admin'
+      render json: {
+        status_code: 403,
+        error: 'Access denied. Admins only.'
+      }, status: :forbidden
+    end
+  end
+
 end

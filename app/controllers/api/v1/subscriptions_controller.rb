@@ -60,7 +60,32 @@ class Api::V1::SubscriptionsController < ApplicationController
   rescue => e
     render json: { error: e.message }, status: :unprocessable_entity
   end
-      
+  
+  def credits_graph
+    weeks_back = 4
+    end_date = Date.today.end_of_week
+    start_date = (end_date - (weeks_back - 1).weeks).beginning_of_week
+
+    messages = PersonalizationMessage
+      .joins(lead: :campaign)
+      .where(campaigns: { user_id: @current_user.id })
+      .where(created_at: start_date..end_date)
+
+    grouped = messages.group_by { |msg| msg.created_at.to_date.beginning_of_week }
+
+    data = []
+    categories = []
+
+    weeks_back.times do |i|
+      week_start = start_date + i.weeks
+      data << grouped[week_start]&.size.to_i
+      categories << "WEEK-#{i + 1}"
+    end
+
+    render json: { data:, categories: }
+  end
+
+
   private
 
   def find_plan

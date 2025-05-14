@@ -7,6 +7,9 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
+      namespace :admin do
+        resource :personalization_messages, only: [:show, :update]
+      end
       post 'sign_up', to: 'auth#sign_up'
       post 'sign_in', to: 'auth#sign_in'
       post 'resend_verification_email', to: 'auth#resend_verification_email'
@@ -40,7 +43,7 @@ Rails.application.routes.draw do
       end
       
       resources :campaigns, only: [:index, :show, :destroy]
-      resource :personalization_instructions, only: [:show, :update]
+      # resource :personalization_instructions, only: [:show, :update]
 
       resources :users, only: [:index] do
         collection do
@@ -56,7 +59,7 @@ Rails.application.routes.draw do
         post :create_intent, on: :collection
       end
       resources :billing_details, only: [:create, :show]
-
+      get "credits_graph",to: 'subscriptions#credits_graph'
     end
   end
 end
