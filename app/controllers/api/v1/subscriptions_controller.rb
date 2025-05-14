@@ -89,7 +89,7 @@ class Api::V1::SubscriptionsController < ApplicationController
     categories << "WEEK-#{index + 1}"
   end
 
-  render json: { data:, categories: }
+  render json: { data:, categories:, status_code: 200 }
 end
 
 
