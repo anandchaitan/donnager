@@ -8,6 +8,12 @@ class Api::V1::LeadsController < ApplicationController
   def create
     linkedin_url = params[:linkedin_url]
     raise ActionController::BadRequest, "Missing LinkedIn URL" if linkedin_url.blank?
+
+    # Check remaining credits
+    if @current_user.credits_remaining <= 0
+      render json: { error: "You have no remaining credits to create a lead." }, status: :forbidden, status_code: 400
+      return
+    end
     
     campaign = @current_user.campaigns.find_by_id(params[:campaign_id])
     campaign = @current_user.campaigns.create!(name: "Manual - #{Time.now.to_i}") unless campaign
@@ -21,6 +27,22 @@ class Api::V1::LeadsController < ApplicationController
   def create_bulk_lead
     file = params[:file] || params[:File]
     return render json: { success: false, error: "No file uploaded" }, status: :bad_request if file.blank?
+
+    # Check remaining credits
+    if @current_user.credits_remaining <= 0
+      render json: { error: "You have no remaining credits to create a lead." }, status: :forbidden, status_code: 400
+      return
+    end
+
+    csv_data = CSV.read(file.path, headers: true)
+    number_of_rows = csv_data.size
+  
+    if number_of_rows > @current_user.cedits_remaining
+      render json: {
+        error: "You only have #{@current_user.cedits_remaining} credits, but the file contains #{number_of_rows} rows."
+      }, status: :forbidden
+      return
+    end    
 
     campaign_name = File.basename(file.original_filename, File.extname(file.original_filename))
     campaign = @current_user.campaigns.create!(name: campaign_name, status: :pending)
@@ -77,7 +99,9 @@ class Api::V1::LeadsController < ApplicationController
     personalization_headers = (1..max_personalizations).map { |i| "Personalization #{i}" }
   
     csv_data = generate_csv(leads, column_mappings, csv_headers, personalization_headers, max_personalizations)
-  
+    
+    response.headers['status_code'] = '200'
+    
     send_data csv_data,
               filename: "campaign_#{campaign.id}_leads_#{Time.zone.now.strftime('%Y%m%d%H%M%S')}.csv",
               type: 'text/csv; charset=utf-8',

@@ -12,7 +12,7 @@ class Subscription < ApplicationRecord
   def set_dates_and_credits
     self.start_date ||= Time.current
     self.end_date ||= billing_cycle == "yearly" ? 1.year.from_now : 1.month.from_now
-    self.credits_remaining ||= plan.credits
+    self.credits_limit ||= plan.credits
   end
 
 end

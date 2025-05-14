@@ -39,13 +39,7 @@ class User < ApplicationRecord
 
   def assign_free_plan
     plan = Plan.find_by(name: "Free")
-    subscriptions.create!(
-      plan: plan,
-      billing_cycle: "monthly",
-      start_date: Time.current,
-      end_date: 1.month.from_now,
-      credits_remaining: plan.credits,
-      status: "active"
-    )
+    subscriptions.create!(plan: plan, billing_cycle: "monthly",status: "active")
+    update(credits_remaining: plan.credits, total_credits: plan.credits)
   end
 end
