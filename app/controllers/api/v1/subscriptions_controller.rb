@@ -61,29 +61,37 @@ class Api::V1::SubscriptionsController < ApplicationController
     render json: { error: e.message }, status: :unprocessable_entity
   end
   
-  def credits_graph
-    weeks_back = 4
-    end_date = Date.today.end_of_week
-    start_date = (end_date - (weeks_back - 1).weeks).beginning_of_week
+ def credits_graph
+  start_date = Date.today.beginning_of_month
+  end_date = Date.today.end_of_month
 
-    messages = PersonalizationMessage
-      .joins(lead: :campaign)
-      .where(campaigns: { user_id: @current_user.id })
-      .where(created_at: start_date..end_date)
+  messages = PersonalizationMessage
+    .joins(lead: :campaign)
+    .where(campaigns: { user_id: @current_user.id })
+    .where(created_at: start_date..end_date)
 
-    grouped = messages.group_by { |msg| msg.created_at.to_date.beginning_of_week }
+  # Custom week grouping starting from 1st
+  weeks = []
+  current_day = start_date
 
-    data = []
-    categories = []
-
-    weeks_back.times do |i|
-      week_start = start_date + i.weeks
-      data << grouped[week_start]&.size.to_i
-      categories << "WEEK-#{i + 1}"
-    end
-
-    render json: { data:, categories: }
+  while current_day <= end_date
+    week_end = [current_day + 6, end_date].min
+    weeks << (current_day..week_end)
+    current_day = week_end + 1
   end
+
+  data = []
+  categories = []
+
+  weeks.each_with_index do |range, index|
+    count = messages.select { |m| range.cover?(m.created_at.to_date) }.size
+    data << count
+    categories << "WEEK-#{index + 1}"
+  end
+
+  render json: { data:, categories: }
+end
+
 
 
   private
