@@ -11,7 +11,9 @@ class User < ApplicationRecord
   has_many :user_personalized_messages
   has_many :personalization_messages, through: :user_personalized_messages
   has_many :subscriptions, dependent: :destroy
-
+  has_many :tickets, dependent: :destroy
+  has_many :sent_ticket_messages, class_name: 'TicketMessage', foreign_key: 'sender_id'
+  has_many :received_ticket_messages, class_name: 'TicketMessage', foreign_key: 'receiver_id'
   has_one_attached :profile_image
   has_one :active_subscription, -> { where("end_date > ?", Time.current).order(end_date: :desc) }, class_name: 'Subscription'
 

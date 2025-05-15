@@ -7,8 +7,17 @@ Rails.application.routes.draw do
 
   namespace :api do
     namespace :v1 do
+      resources :tickets, only: [:index, :show, :create] do
+        collection do
+          post :create_message
+        end
+        member do
+          get :all_messages
+        end
+      end
       namespace :admin do
         resource :personalization_messages, only: [:show, :update]
+        resources :tickets, only: [:index, :show, :create]
         resources :customers, only: [:index, :show, :destroy] do
           post 'add_credits', on: :member
         end
