@@ -1,6 +1,6 @@
 class Api::V1::Admin::TicketsController < ApplicationController
-	# before_action :authorize_admin!
-	# before_action :ensure_admin!
+	before_action :authorize_admin!
+	before_action :ensure_admin!
 	before_action :find_ticket,only: [:show, :update]
 
 	def index
@@ -12,14 +12,19 @@ class Api::V1::Admin::TicketsController < ApplicationController
   end
 
   def update
-  	if @ticket.update(status: 1)
-  	render json: {
-			tickets: @ticket,
-			status_code: 200
-		}, status: :ok
-
-  end
-
+	  if @ticket.update(status: 1)
+	    render json: {
+	      ticket: @ticket,
+	      status_code: 200
+	    }, status: :ok
+	  else
+	    render json: {
+	      errors: @ticket.errors.full_messages,
+	      status_code: 422
+	    }, status: :unprocessable_entity
+	  end
+	end
+	
   def create
     message = TicketMessage.new(message_params)
     message.sender_id = User.find_by(role: "admin").id
