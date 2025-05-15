@@ -37,7 +37,7 @@ class Api::V1::LeadsController < ApplicationController
     csv_data = CSV.read(file.path, headers: true)
     number_of_rows = csv_data.size
   
-    if number_of_rows > @current_user.cedits_remaining
+    if number_of_rows > @current_user.credits_remaining
       render json: {
         error: "You only have #{@current_user.cedits_remaining} credits, but the file contains #{number_of_rows} rows."
       }, status: :forbidden
