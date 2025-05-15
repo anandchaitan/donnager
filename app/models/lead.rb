@@ -8,7 +8,7 @@ class Lead < ApplicationRecord
 
   def create_personalization_messages
     user = campaign.user
-    message_count = 3
+    message_count = user.company.personalization_count.to_i
   
     raw_response = OpenaiPersonalizationService.new(self).generate_personalizations
     cleaned_json = raw_response.gsub(/```json\n?|\n```/, '')
