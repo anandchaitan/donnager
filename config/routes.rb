@@ -9,6 +9,9 @@ Rails.application.routes.draw do
     namespace :v1 do
       namespace :admin do
         resource :personalization_messages, only: [:show, :update]
+        resources :customers, only: [:index, :show, :destroy] do
+          post 'add_credits', on: :member
+        end
       end
       post 'sign_up', to: 'auth#sign_up'
       post 'sign_in', to: 'auth#sign_in'
