@@ -22,6 +22,10 @@ Rails.application.routes.draw do
           member do
             get :all_messages
           end
+          
+          collection do
+            get :tickets_status
+          end
         end
         resources :customers, only: [:index, :show, :destroy] do
           post 'add_credits', on: :member

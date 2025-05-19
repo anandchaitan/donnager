@@ -45,18 +45,24 @@ class Api::V1::TicketsController < ApplicationController
   end
 
   def all_messages
-  	messages = @ticket.ticket_messages
-                  .includes(:sender, :receiver)
-                  .order(created_at: :desc)
-                  .limit(params[:limit] || 20)
-                  .offset(params[:offset] || 0)
+	  messages = @ticket.ticket_messages
+	                    .includes(:sender, :receiver)
+	                    .order(created_at: :desc)
+	                    .page(params[:page])
+	                    .per(params[:limit] || 20)
 
-		render json: {
+	  render json: {
 	    ticket_id: @ticket.id,
 	    messages: ActiveModelSerializers::SerializableResource.new(messages, each_serializer: MessageSerializer, scope: @current_user),
+	    pagination: {
+	      current_page: messages.current_page,
+	      next_page: messages.next_page,
+	      prev_page: messages.prev_page,
+	      total_pages: messages.total_pages,
+	      total_messages: messages.total_count
+	    },
 	    status_code: 200
 	  }, status: :ok
-
 	end
 
   def ticket_issue
