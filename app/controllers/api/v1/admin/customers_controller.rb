@@ -1,7 +1,7 @@
 class Api::V1::Admin::CustomersController < ApplicationController
   before_action :authorize_request
   before_action :authorize_admin!
-  before_action :set_customer, only: [:show, :add_credits, :destroy]
+  before_action :set_customer, only: [:show, :add_credits, :destroy, :update_discount]
 
   def index
     customers = User.all
@@ -18,6 +18,14 @@ class Api::V1::Admin::CustomersController < ApplicationController
       render_success(customer: serialize(@customer))
     else
       render_error(@customer.errors.full_messages, :unprocessable_entity)
+    end
+  end
+
+  def update_discount
+    if @customer.update(discount_percentage: params[:discount_percentage])
+      render json: { message: "Discount updated", status_code: 200 }
+    else
+      render json: { errors: user.errors.full_messages, status_code: 422 }
     end
   end
 

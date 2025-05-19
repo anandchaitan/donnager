@@ -1,4 +1,7 @@
-class Api::V1::PersonalizationInstructionsController < ApplicationController
+class Api::V1::Admin::PersonalizationInstructionsController < ApplicationController
+
+  before_action :authorize_request
+  before_action :authorize_admin!
 
   def show
     instruction = PersonalizationInstruction.instance
@@ -43,7 +46,7 @@ class Api::V1::PersonalizationInstructionsController < ApplicationController
       status_code: 200,
       full_prompt: full_prompt
     }, status: :ok
-  end
+	end
   
   def update
     instruction = PersonalizationInstruction.instance

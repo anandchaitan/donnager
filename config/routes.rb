@@ -10,16 +10,22 @@ Rails.application.routes.draw do
       resources :tickets, only: [:index, :show, :create] do
         collection do
           post :create_message
+          get :ticket_issue
         end
         member do
           get :all_messages
         end
       end
       namespace :admin do
-        resource :personalization_messages, only: [:show, :update]
-        resources :tickets, only: [:index, :show, :create]
+        resource :personalization_instructions, only: [:show, :update]
+        resources :tickets, only: [:index, :show, :create, :update] do
+          member do
+            get :all_messages
+          end
+        end
         resources :customers, only: [:index, :show, :destroy] do
           post 'add_credits', on: :member
+          patch "update_discount", on: :member
         end
       end
       post 'sign_up', to: 'auth#sign_up'
@@ -55,8 +61,7 @@ Rails.application.routes.draw do
       end
       
       resources :campaigns, only: [:index, :show, :destroy]
-      # resource :personalization_instructions, only: [:show, :update]
-
+    
       resources :users, only: [:index] do
         collection do
           put 'update', to: 'users#update'

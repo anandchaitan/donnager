@@ -2,8 +2,8 @@ class Subscription < ApplicationRecord
   belongs_to :user
   belongs_to :plan
 
-  enum status: { active: "active", expired: "expired" }
-  enum billing_cycle: { monthly: "monthly", yearly: "yearly" }
+  enum :status, { active: "active", expired: "expired" }
+  enum :billing_cycle, { monthly: "monthly", yearly: "yearly" }
 
   before_create :set_dates_and_credits
 

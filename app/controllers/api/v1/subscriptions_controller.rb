@@ -8,22 +8,49 @@ class Api::V1::SubscriptionsController < ApplicationController
     render json: @current_user.subscriptions.order(start_date: :desc), include: :plan
   end
 
+  # def create_intent
+  #   plan = Plan.find(params[:plan_id])
+  #   amount = plan.monthly_price * 100 # convert to cents
+
+  #   payment_intent = Stripe::PaymentIntent.create(
+  #     amount: amount.to_i,
+  #     currency: 'usd',
+  #     customer: @current_user.stripe_customer_id,
+  #     automatic_payment_methods: { enabled: true },
+  #     setup_future_usage: 'off_session' # saves card for later use
+  #   )
+
+  #   render json: { client_secret: payment_intent.client_secret, status_code: 200 }, status: :ok
+  # rescue => e
+  #   render json: { error: e.message }, status: :unprocessable_entity
+  # end
+
   def create_intent
     plan = Plan.find(params[:plan_id])
-    amount = plan.monthly_price * 100 # convert to cents
+    base_amount = plan.monthly_price.to_f
+    discount = @current_user.discount_percentage.to_f || 0
+
+    discounted_amount = base_amount - (base_amount * discount / 100)
+    amount_in_cents = (discounted_amount * 100).round
 
     payment_intent = Stripe::PaymentIntent.create(
-      amount: amount.to_i,
+      amount: amount_in_cents,
       currency: 'usd',
       customer: @current_user.stripe_customer_id,
       automatic_payment_methods: { enabled: true },
-      setup_future_usage: 'off_session' # saves card for later use
+      setup_future_usage: 'off_session'
     )
 
-    render json: { client_secret: payment_intent.client_secret, status_code: 200 }, status: :ok
+    render json: {
+      client_secret: payment_intent.client_secret,
+      discounted_amount: discounted_amount,
+      original_amount: base_amount,
+      discount_percentage: discount,
+      status_code: 200
+    }, status: :ok
   rescue => e
     render json: { error: e.message }, status: :unprocessable_entity
-  end 
+  end
 
   def create
     plan = Plan.find(params[:plan_id])

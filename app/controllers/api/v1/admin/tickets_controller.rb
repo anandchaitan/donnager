@@ -1,7 +1,6 @@
 class Api::V1::Admin::TicketsController < ApplicationController
 	before_action :authorize_admin!
-	before_action :ensure_admin!
-	before_action :find_ticket,only: [:show, :update]
+	before_action :find_ticket,only: [:show, :update,:all_messages]
 
 	def index
     @tickets = Ticket.all.order(created_at: :desc)
@@ -12,19 +11,35 @@ class Api::V1::Admin::TicketsController < ApplicationController
   end
 
   def update
-	  if @ticket.update(status: 1)
-	    render json: {
-	      ticket: @ticket,
-	      status_code: 200
-	    }, status: :ok
+	  valid_titles = [
+	    "Login Issue",
+	    "Billing",
+	    "Technical issues",
+	    "Email Issues",
+	    "Password Reset",
+	    "Settings & Preferences",
+	    "Integration Issues"
+	  ]
+
+	  if params[:title].present? && valid_titles.include?(params[:title])
+	    if @ticket.update(title: params[:title])
+	      render json: { ticket: @ticket, status_code: 200 }, status: :ok
+	    else
+	      render json: { errors: @ticket.errors.full_messages, status_code: 422 }, status: :unprocessable_entity
+	    end
+
+	  elsif params[:status].present?
+	    if @ticket.update(status: params[:status])
+	      render json: { ticket: @ticket, status_code: 200 }, status: :ok
+	    else
+	      render json: { errors: @ticket.errors.full_messages, status_code: 422 }, status: :unprocessable_entity
+	    end
+
 	  else
-	    render json: {
-	      errors: @ticket.errors.full_messages,
-	      status_code: 422
-	    }, status: :unprocessable_entity
+	    render json: { error: "Invalid parameters", status_code: 400 }, status: :bad_request
 	  end
 	end
-	
+
   def create
     message = TicketMessage.new(message_params)
     message.sender_id = User.find_by(role: "admin").id
@@ -41,24 +56,24 @@ class Api::V1::Admin::TicketsController < ApplicationController
   end
 
   def show
-	  messages = @ticket.ticket_messages
-	  formatted_messages = messages.map do |msg|
-	    {
-	      id: msg.id,
-	      sender_id: msg.sender_id,
-	      sender_name: msg.sender.first_name,
-	      receiver_name: msg.receiver.first_name,
-	      receiver_id: msg.receiver_id,
-	      message: msg.message,
-	      created_at: msg.created_at.strftime("%d-%m-%Y %H:%M")
-	    }
-	  end
+		render json: {
+      ticket: @ticket,
+      status_code: 200
+    }, status: :ok
+  end
 
-	  render json: {
+  def all_messages
+		messages = @ticket.ticket_messages
+                  .includes(:sender, :receiver)
+                  .order(created_at: :desc)
+                  .limit(params[:limit] || 20)
+                  .offset(params[:offset] || 0)
+
+		render json: {
 	    ticket_id: @ticket.id,
-	    messages: formatted_messages,
+	    messages: ActiveModelSerializers::SerializableResource.new(messages, each_serializer: MessageSerializer, scope: @current_user),
 	    status_code: 200
-	  }
+	  }, status: :ok
   end
 
 	private
@@ -71,10 +86,6 @@ class Api::V1::Admin::TicketsController < ApplicationController
 
   def message_params
     params.require(:ticket_message).permit(:ticket_id, :message)
-  end
-
-  def ensure_admin!
-    render json: { error: "Unauthorized" }, status: :unauthorized unless @current_user&.role == "admin"
   end
 
 end

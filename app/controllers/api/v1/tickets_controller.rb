@@ -46,21 +46,31 @@ class Api::V1::TicketsController < ApplicationController
 
   def all_messages
   	messages = @ticket.ticket_messages
-	  formatted_messages = messages.map do |msg|
-	    {
-	      id: msg.id,
-	      sender_id: msg&.sender_id,
-	      sender_name: msg&.sender&.first_name,
-	      receiver_name: msg&.receiver&.first_name,
-	      receiver_id: msg&.receiver_id,
-	      message: msg&.message,
-	      created_at: msg.created_at.strftime("%d-%m-%Y %H:%M")
-	    }
-	  end
+                  .includes(:sender, :receiver)
+                  .order(created_at: :desc)
+                  .limit(params[:limit] || 20)
+                  .offset(params[:offset] || 0)
 
-	  render json: {
+		render json: {
 	    ticket_id: @ticket.id,
-	    messages: formatted_messages,
+	    messages: ActiveModelSerializers::SerializableResource.new(messages, each_serializer: MessageSerializer, scope: @current_user),
+	    status_code: 200
+	  }, status: :ok
+
+	end
+
+  def ticket_issue
+  	issueOptions = [
+			  "Login Issue",
+			  "Billing",
+			  "Technical issues",
+			  "Email Issues",
+			  "Password Reset",
+			  "Settings & Preferences",
+			  "Integration Issues",
+			]
+  	render json: {
+	    data: issueOptions,
 	    status_code: 200
 	  }
   end
@@ -69,7 +79,9 @@ class Api::V1::TicketsController < ApplicationController
 
   def set_ticket
     @ticket = @current_user.tickets.find(params[:id])
-  end
+    rescue ActiveRecord::RecordNotFound
+    render json: { message: 'Ticket not found.', status_code: 400 }, status: :not_found
+	end
 
   def ticket_params
     params.require(:ticket).permit(:title, :description)
