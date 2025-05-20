@@ -59,3 +59,5 @@ gem 'omniauth'
 gem 'omniauth-google-oauth2'
 gem 'google-id-token'
 gem 'aws-sdk-s3'
+gem "sentry-ruby"
+gem "sentry-rails"
