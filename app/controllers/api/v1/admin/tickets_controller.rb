@@ -20,7 +20,7 @@ class Api::V1::Admin::TicketsController < ApplicationController
 	    "Password Reset",
 	    "Settings & Preferences",
 	    "Integration Issues",
-	    "Other"
+	    "Others"
 	  ]
 
 	  if params[:title].present? && valid_titles.include?(params[:title])
@@ -67,7 +67,6 @@ class Api::V1::Admin::TicketsController < ApplicationController
   def all_messages
 	  messages = @ticket.ticket_messages
 	                    .includes(:sender, :receiver)
-	                    .order(created_at: :desc)
 	                    .page(params[:page])
 	                    .per(params[:limit] || 20)
 

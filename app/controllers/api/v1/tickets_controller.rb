@@ -17,17 +17,31 @@ class Api::V1::TicketsController < ApplicationController
 		}, status: :ok
   end
 
-  def create
-    @ticket = @current_user.tickets.new(ticket_params)
-    if @ticket.save
-      render json: {
-				ticket: @ticket,
-				status_code: 200
-			}, status: :created
-    else
-      render json: { errors: @ticket.errors.full_messages }, status: :unprocessable_entity
-    end
-  end
+ 	def create
+	  @ticket = @current_user.tickets.new(ticket_params)
+
+	  if @ticket.save
+	    # Find the first admin user (or handle if not found)
+	    admin_user = User.find_by(role: "admin")
+
+	    if admin_user
+	      @ticket.ticket_messages.create(
+	        message: @ticket.description,
+	        sender_id: @ticket.user_id,
+	        receiver_id: admin_user.id
+	      )
+	    end
+
+	    render json: {
+	      ticket: @ticket,
+	      status_code: 200
+	    }, status: :created
+	  else
+	    render json: {
+	      errors: @ticket.errors.full_messages
+	    }, status: :unprocessable_entity
+	  end
+	end
 
   def create_message
   	message = TicketMessage.new(message_params)
@@ -47,7 +61,6 @@ class Api::V1::TicketsController < ApplicationController
   def all_messages
 	  messages = @ticket.ticket_messages
 	                    .includes(:sender, :receiver)
-	                    .order(created_at: :desc)
 	                    .page(params[:page])
 	                    .per(params[:limit] || 20)
 
@@ -74,6 +87,7 @@ class Api::V1::TicketsController < ApplicationController
 			  "Password Reset",
 			  "Settings & Preferences",
 			  "Integration Issues",
+			  "Others"
 			]
   	render json: {
 	    data: issueOptions,
