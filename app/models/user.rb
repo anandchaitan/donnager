@@ -3,6 +3,7 @@ class User < ApplicationRecord
   
   validates :google_uid, uniqueness: true, allow_nil: true
   validates :email, presence: true, uniqueness: true
+  validate :image_size_validation
 
   before_create :generate_verification_token
 
@@ -44,5 +45,11 @@ class User < ApplicationRecord
     plan = Plan.find_by(name: "Free")
     subscriptions.create!(plan: plan, billing_cycle: "monthly",status: "active")
     update(credits_remaining: plan.credits, total_credits: plan.credits)
+  end
+
+  def image_size_validation
+    if profile_image.attached? && profile_image.blob.byte_size > 5.megabytes
+      errors.add(:profile_image, "size must be less than 5 MB")
+    end
   end
 end

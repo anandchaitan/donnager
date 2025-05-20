@@ -71,6 +71,7 @@ Rails.application.routes.draw do
         collection do
           put 'update', to: 'users#update'
           get 'show', to: 'users#show'
+          delete 'remove_profile_image', to: 'users#remove_profile_image'
         end
       end
       resources :user_personalized_messages, only: [:create, :update]

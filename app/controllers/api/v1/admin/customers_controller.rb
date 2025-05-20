@@ -4,17 +4,27 @@ class Api::V1::Admin::CustomersController < ApplicationController
   before_action :set_customer, only: [:show, :add_credits, :destroy, :update_discount]
 
   def index
-    customers = User.all
-    render_success(customers: serialize(customers))
+    @customers = User.all
+    customers = ActiveModelSerializers::SerializableResource.new(@customers, each_serializer: CustomerSerializer)
+    render json: {
+      customers: customers,
+      status_code: 200
+    }, status: :ok
+
   end
 
   def show
-    render_success(customer: serialize(@customer))
+    customer = ActiveModelSerializers::SerializableResource.new(@customer, serializer: CustomerDetailsSerializer)
+    render json: {
+      customer: customer,
+      status_code: 200
+    }, status: :ok
   end
 
   def add_credits
     new_total = @customer.credits_remaining + credits_param
-    if @customer.update(credits_remaining: new_total)
+    total_credit = @customer.total_credits + credits_param
+    if @customer.update(credits_remaining: new_total, total_credits: total_credit)
       render_success(customer: serialize(@customer))
     else
       render_error(@customer.errors.full_messages, :unprocessable_entity)
@@ -50,7 +60,7 @@ class Api::V1::Admin::CustomersController < ApplicationController
   end
 
   def render_success(payload = {}, status = :ok)
-    render json: payload.merge(status_code: Rack::Utils::SYMBOL_TO_STATUS_CODE[status]), status: status
+    render json: payload.merge(status_code: Rack::Utils::SYMBOL_TO_STATUS_CODE[status] ), status: status
   end
 
   def render_error(message, status = :bad_request)

@@ -58,4 +58,4 @@ gem 'stripe_event'
 gem 'omniauth'
 gem 'omniauth-google-oauth2'
 gem 'google-id-token'
-
+gem 'aws-sdk-s3'
