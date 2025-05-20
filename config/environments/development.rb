@@ -91,6 +91,6 @@ Rails.application.configure do
   config.action_cable.url = "ws://localhost:3000/api/v1/cable"
   config.action_cable.disable_request_forgery_protection = true  
   config.action_cable.allowed_request_origins = [/.*/]
-  config.hosts << "aa1e-103-9-14-232.ngrok-free.app"
+  config.hosts << "api.donnager.ai"
 
 end
