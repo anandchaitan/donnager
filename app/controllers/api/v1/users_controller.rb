@@ -25,6 +25,15 @@ class Api::V1::UsersController < ApplicationController
     }, status: :ok
   end
 
+  def remove_profile_image
+    if @current_user.profile_image.attached?
+      @current_user.profile_image.purge
+      render json: { message: "Profile image deleted", status_code: 200 }, status: :ok
+    else
+      render json: { message: "No image found", status_code: 404 }, status: :not_found
+    end
+  end
+
   private
   
   def user_params
