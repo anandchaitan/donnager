@@ -1,6 +1,7 @@
 class User < ApplicationRecord
   has_secure_password
   
+  validates :google_uid, uniqueness: true, allow_nil: true
   validates :email, presence: true, uniqueness: true
 
   before_create :generate_verification_token
@@ -12,8 +13,8 @@ class User < ApplicationRecord
   has_many :personalization_messages, through: :user_personalized_messages
   has_many :subscriptions, dependent: :destroy
   has_many :tickets, dependent: :destroy
-  has_many :sent_ticket_messages, class_name: 'TicketMessage', foreign_key: 'sender_id'
-  has_many :received_ticket_messages, class_name: 'TicketMessage', foreign_key: 'receiver_id'
+  has_many :sent_ticket_messages, class_name: 'TicketMessage', foreign_key: 'sender_id', dependent: :destroy
+  has_many :received_ticket_messages, class_name: 'TicketMessage', foreign_key: 'receiver_id', dependent: :destroy
   has_one_attached :profile_image
   has_one :active_subscription, -> { where("end_date > ?", Time.current).order(end_date: :desc) }, class_name: 'Subscription'
 

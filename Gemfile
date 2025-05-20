@@ -55,3 +55,7 @@ gem 'redis'
 gem 'kaminari'
 gem 'stripe'
 gem 'stripe_event'
+gem 'omniauth'
+gem 'omniauth-google-oauth2'
+gem 'google-id-token'
+

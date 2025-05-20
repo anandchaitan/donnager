@@ -10,10 +10,10 @@ class Api::V1::LeadsController < ApplicationController
     raise ActionController::BadRequest, "Missing LinkedIn URL" if linkedin_url.blank?
 
     # Check remaining credits
-    if @current_user.credits_remaining <= 0
-      render json: { error: "You have no remaining credits to create a lead." }, status: :forbidden, status_code: 400
-      return
-    end
+    # if @current_user.credits_remaining <= 0
+    #   render json: { error: "You have no remaining credits to create a lead." }, status: :forbidden, status_code: 400
+    #   return
+    # end
     
     campaign = @current_user.campaigns.find_by_id(params[:campaign_id])
     campaign = @current_user.campaigns.create!(name: "Manual - #{Time.now.to_i}") unless campaign

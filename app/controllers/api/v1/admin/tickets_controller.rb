@@ -2,13 +2,14 @@ class Api::V1::Admin::TicketsController < ApplicationController
 	before_action :authorize_admin!
 	before_action :find_ticket,only: [:show, :update,:all_messages]
 
-	def index
-    @tickets = Ticket.all.order(created_at: :desc)
-    render json: {
-			tickets: @tickets,
-			status_code: 200
-		}, status: :ok
-  end
+  def index
+	  @tickets = Ticket.order(created_at: :desc)
+	  serialized = ActiveModelSerializers::SerializableResource.new(@tickets, each_serializer: TicketSerializer)
+	  render json: {
+	    tickets: serialized,
+	    status_code: 200
+	  }, status: :ok
+	end
 
   def update
 	  valid_titles = [
@@ -18,7 +19,8 @@ class Api::V1::Admin::TicketsController < ApplicationController
 	    "Email Issues",
 	    "Password Reset",
 	    "Settings & Preferences",
-	    "Integration Issues"
+	    "Integration Issues",
+	    "Other"
 	  ]
 
 	  if params[:title].present? && valid_titles.include?(params[:title])
@@ -87,9 +89,11 @@ class Api::V1::Admin::TicketsController < ApplicationController
 	  counts = Ticket.group(:status).count
 
 	  render json: {
-	    open: counts['open'] || 0,
-	    in_progress: counts['in_progress'] || 0,
-	    closed: counts['closed'] || 0,
+	    status: {
+	    	open: counts['open'] || 0,
+	    	in_progress: counts['in_progress'] || 0,
+	    	closed: counts['closed'] || 0,
+	    },
 	    status_code: 200
 	  }, status: :ok
 	end

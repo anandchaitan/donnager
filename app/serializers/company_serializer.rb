@@ -9,4 +9,3 @@ class CompanySerializer < ActiveModel::Serializer
   has_many :custom_tones, serializer: CustomToneSerializer
   has_many :companies_priority_rankings, serializer: CompaniesPriorityRankingSerializer
 end
-

@@ -1,7 +1,8 @@
 #pp/controllers/api/v1/auth_controller.rb
 class Api::V1::AuthController < ApplicationController
+  require 'google-id-token'
   skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :resend_verification_email]
-
+  
   def sign_up
     @user = User.new(user_params)
     if @user.save
@@ -60,6 +61,39 @@ class Api::V1::AuthController < ApplicationController
     else
       render json: { error: 'Token missing.', status_code: 400 }, status: :bad_request
     end
+  end
+
+  def google_login
+    validator = GoogleIDToken::Validator.new
+    id_token = params[:id_token]
+
+    payload = validator.check(id_token, ENV['GOOGLE_CLIENT_ID'])
+
+    email = payload['email']
+    name = payload['name']
+    google_uid = payload['sub']
+
+    user = User.find_or_create_by(email: email) do |u|
+      u.name = name
+      u.google_uid = google_uid
+      u.password = SecureRandom.hex(10) # if you require a password
+    end
+    
+    UserMailer.welcome_email(user).deliver_later if user.created_at == user.updated_at
+
+    token = JsonWebToken.encode(user_id: user.id)
+
+    render json: {
+      token: token,
+      user: {
+        id: user.id,
+        email: user.email,
+        name: user.name
+      },
+      status_code: 200
+    }
+  rescue => e
+    render json: { error: "Google Login Failed: #{e.message}" }, status: :unauthorized
   end
 
   private
