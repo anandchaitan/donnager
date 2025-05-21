@@ -1,4 +1,4 @@
 class PersonalizationLimitSerializer < ActiveModel::Serializer
-  attributes :id, :name, :character_limit
+  attributes :id, :message_type
 end
   

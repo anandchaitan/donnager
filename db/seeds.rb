@@ -154,3 +154,19 @@ plans.each do |plan|
     p.default = plan[:default] || false
   end
 end
+
+puts "Creating Personalization Instruction...."
+
+
+['linkedin', 'cold_email', 'full_email'].each do |message_type|
+
+  instructions = {
+    cold_email: "Write an icebreaker for a cold email. Spartan tone. End with: 'Would love to connect.'",
+    linkedin: "Write an icebreaker for a LinkedIn request (under 200 characters). Spartan tone. End with: 'Would love to connect.'",
+    full_email: "Write a follow-up cold email message. Different from above. Spartan tone. End with: 'Would love to connect.'"
+  }
+
+
+  PersonalizationInstruction.create(message_type:, instructions: instructions[message_type.to_sym] )
+
+end

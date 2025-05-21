@@ -82,7 +82,7 @@ class Api::V1::CompaniesController < ApplicationController
       :personalization_tone_id,
       :linkedin_url,
       custom_tone_ids: [],
-      personalization_limits_attributes: [:id, :character_limit, :_destroy],
+      personalization_limits_attributes: [:id, :message_type, :_destroy],
       companies_priority_rankings_attributes: [:id, :weightage]
     )
   end  
