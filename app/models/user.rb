@@ -3,7 +3,7 @@ class User < ApplicationRecord
   
   validates :google_uid, uniqueness: true, allow_nil: true
   validates :email, presence: true, uniqueness: true
-  validate :image_size_validation
+  #validate :image_size_validation
 
   before_create :generate_verification_token
 
@@ -39,17 +39,33 @@ class User < ApplicationRecord
     update(reset_password_token: nil)
   end
 
+  def expire_free_plan_if_needed
+    free_subscription = subscriptions.find_by(plan: Plan.find_by(name: "Free"), status: "active")
+    return unless free_subscription.present?
+
+    if free_subscription.end_date.present? && free_subscription.end_date <= Time.current
+      free_subscription.update(status: "expired")
+      update(credits_remaining: 0,total_credits: 0)
+    end
+  end
+
   private
 
   def assign_free_plan
     plan = Plan.find_by(name: "Free")
-    subscriptions.create!(plan: plan, billing_cycle: "monthly",status: "active")
+    start_date = Time.current
+    end_date = start_date + 7.days
+
+    subscriptions.create!(
+      plan: plan,
+      billing_cycle: "monthly",
+      status: "active",
+      start_date: start_date,
+      end_date: end_date,
+      credits_limit: plan.credits
+    )
+
     update(credits_remaining: plan.credits, total_credits: plan.credits)
   end
 
-  def image_size_validation
-    if profile_image.attached? && profile_image.blob.byte_size > 5.megabytes
-      errors.add(:profile_image, "size must be less than 5 MB")
-    end
-  end
 end

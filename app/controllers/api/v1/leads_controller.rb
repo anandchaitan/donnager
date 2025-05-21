@@ -1,4 +1,3 @@
-#pp/controllers/api/v1/leads_controller.rb
 require 'csv'
 
 class Api::V1::LeadsController < ApplicationController
@@ -6,6 +5,8 @@ class Api::V1::LeadsController < ApplicationController
   before_action :authorize_request
 
   def create
+    @current_user.expire_free_plan_if_needed
+
     linkedin_url = params[:linkedin_url]
     raise ActionController::BadRequest, "Missing LinkedIn URL" if linkedin_url.blank?
 
@@ -25,6 +26,7 @@ class Api::V1::LeadsController < ApplicationController
   end
   
   def create_bulk_lead
+    @current_user.expire_free_plan_if_needed
     file = params[:file] || params[:File]
     return render json: { success: false, error: "No file uploaded" }, status: :bad_request if file.blank?
 

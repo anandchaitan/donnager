@@ -1,6 +1,6 @@
 class PlanSerializer < ActiveModel::Serializer
   attributes :id, :name, :monthly_price, :yearly_price, :credits, :features, :default,
-             :stripe_monthly_price_id, :stripe_yearly_price_id, :is_active
+             :stripe_monthly_price_id, :stripe_yearly_price_id, :is_active ,:description
 
   def is_active
     current_user = instance_options[:current_user]
