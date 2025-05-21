@@ -40,8 +40,14 @@ class Api::V1::Admin::CustomersController < ApplicationController
   end
 
   def destroy
-    @customer.destroy
-    head :no_content
+    begin
+      @customer.destroy
+      render json: { message: "Customer deleted successfully", status_code: 200 }
+    rescue ActiveRecord::RecordNotDestroyed => e
+      render json: { error: "Failed to delete customer: #{e.message}", status_code: 422 }
+    rescue StandardError => e
+      render json: { error: "An unexpected error occurred: #{e.message}", status_code: 500 }
+    end
   end
 
   private

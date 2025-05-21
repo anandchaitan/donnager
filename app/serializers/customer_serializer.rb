@@ -14,7 +14,7 @@ class CustomerSerializer < ActiveModel::Serializer
   end
 
   def last_activity
-    object.active_subscription.created_at
+    object.active_subscription&.created_at
   end
 
 end

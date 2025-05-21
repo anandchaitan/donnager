@@ -14,18 +14,18 @@ class CustomerDetailsSerializer < ActiveModel::Serializer
   end
 
   def last_activity
-    object.active_subscription.created_at
+    object.active_subscription&.created_at
   end
 
   def subscription_date
-    object.active_subscription.created_at
+    object.active_subscription&.created_at
   end
 
   def plan_detail
      {
-      billing_cycle: object.active_subscription.billing_cycle,
+      billing_cycle: object.active_subscription&.billing_cycle,
       plan_type: object.active_subscription&.plan&.name,
-      price: object.active_subscription.billing_cycle == "monthly" ? object.active_subscription&.plan.monthly_price : object.active_subscription&.plan.yearly_price,
+      price: object.active_subscription&.billing_cycle == "monthly" ? object.active_subscription&.plan&.monthly_price : object.active_subscription&.plan&.yearly_price,
       credits_remaining: object.credits_remaining,
       total_credits: object.total_credits,
      }
