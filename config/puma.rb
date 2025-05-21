@@ -33,11 +33,11 @@ plugin :tmp_restart
 # In other environments, only set the PID file if requested.
 pidfile ENV["PIDFILE"] if ENV["PIDFILE"]
 
- directory '/home/ubuntu/myapp'
- bind 'unix:///home/ubuntu/myapp/tmp/sockets/puma.sock'
- pidfile '/home/ubuntu/myapp/tmp/pids/puma.pid'
- state_path '/home/ubuntu/myapp/tmp/pids/puma.state'
- stdout_redirect '/home/ubuntu/myapp/log/puma.access.log', '/home/ubuntu/myapp/log/puma.error.log', true
- workers 0 
- threads 1,3
- environment 'development'
+directory '/home/ubuntu/myapp'
+bind 'unix:///home/ubuntu/myapp/tmp/sockets/puma.sock'
+pidfile '/home/ubuntu/myapp/tmp/pids/puma.pid'
+state_path '/home/ubuntu/myapp/tmp/pids/puma.state'
+stdout_redirect '/home/ubuntu/myapp/log/puma.access.log', '/home/ubuntu/myapp/log/puma.error.log', true
+workers 0 
+threads 1,3
+environment 'production'

@@ -9,5 +9,14 @@ development:
   host: localhost
   database: donnager_development
   username: postgres
+  password: cisin123
+  port: 5432
+
+production:
+  <<: *default
+  host: api.donnager.ai
+  database: donnager_production
+  username: postgres
   password: 123456
   port: 5432
+
