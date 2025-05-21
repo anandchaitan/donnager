@@ -23,6 +23,9 @@ Rails.application.configure do
 
   Rails.application.routes.default_url_options[:host] = 'http://api.donnager.ai'
 
+  config.active_storage.service = :amazon
+
+
   config.hosts << "api.donnager.ai"
 
   config.action_mailer.smtp_settings = {
