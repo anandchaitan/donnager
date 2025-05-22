@@ -7,8 +7,14 @@ class OpenaiPersonalizationService
   end
 
   def generate_personalization(message_type)
-    instruction = PersonalizationInstruction.where(message_type:message_type).first.instructions rescue nil
-    return nil unless instruction
+    
+    default_instructions = {
+      cold_email: "Write an icebreaker for a cold email. Spartan tone. End with: 'Would love to connect.'",
+      linkedin: "Write an icebreaker for a LinkedIn request (under 200 characters). Spartan tone. End with: 'Would love to connect.'",
+      full_email: "Write a follow-up cold email message. Different from above. Spartan tone. End with: 'Would love to connect.'"
+    }
+
+    instruction = PersonalizationInstruction.where(message_type:message_type).first&.instructions || default_instructions[message_type]
 
     response = @client.chat(
       parameters: {
