@@ -73,7 +73,7 @@ class Api::V1::Admin::TicketsController < ApplicationController
 
 		render json: {
 	    ticket_id: @ticket.id,
-	    messages: ActiveModelSerializers::SerializableResource.new(messages, each_serializer: MessageSerializer, scope: @current_user),<<<<<<< HEAD
+	    messages: ActiveModelSerializers::SerializableResource.new(messages, each_serializer: MessageSerializer, scope: @current_user),
 	    pagination: {
 	      current_page: messages.current_page,
 	      next_page: messages.next_page,

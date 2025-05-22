@@ -7,4 +7,5 @@ class PlanSerializer < ActiveModel::Serializer
     active_subscription = current_user&.subscriptions&.find_by(status: 'active')
     active_subscription&.plan_id == object.id
   end
+
 end

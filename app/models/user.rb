@@ -17,7 +17,10 @@ class User < ApplicationRecord
   has_many :sent_ticket_messages, class_name: 'TicketMessage', foreign_key: 'sender_id', dependent: :destroy
   has_many :received_ticket_messages, class_name: 'TicketMessage', foreign_key: 'receiver_id', dependent: :destroy
   has_one_attached :profile_image
-  has_one :active_subscription, -> { where("end_date > ?", Time.current).order(end_date: :desc) }, class_name: 'Subscription'
+  has_one :active_subscription,
+        -> { where("end_date > ? AND status = ?", Time.current, 'active').order(end_date: :desc) },
+        class_name: 'Subscription'
+
 
   after_create :assign_free_plan
 
@@ -58,7 +61,7 @@ class User < ApplicationRecord
 
     subscriptions.create!(
       plan: plan,
-      billing_cycle: "monthly",
+      billing_cycle: "",
       status: "active",
       start_date: start_date,
       end_date: end_date,

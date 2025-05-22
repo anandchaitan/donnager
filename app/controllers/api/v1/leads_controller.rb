@@ -103,7 +103,7 @@ class Api::V1::LeadsController < ApplicationController
     return render_error('No column mappings found for this campaign') if column_mappings.blank?
   
     csv_headers = column_mappings.map(&:csv_column_name)
-    byebug
+
     max_personalizations = leads.map { |lead| lead.personalization_messages.size }.max || 0
     personalization_headers = (1..max_personalizations).map { |i| "Personalization #{i}" }
   

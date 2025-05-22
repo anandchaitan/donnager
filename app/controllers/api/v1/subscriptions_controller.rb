@@ -8,49 +8,20 @@ class Api::V1::SubscriptionsController < ApplicationController
     render json: @current_user.subscriptions.order(start_date: :desc), include: :plan
   end
 
-  # def create_intent
-  #   plan = Plan.find(params[:plan_id])
-  #   amount = plan.monthly_price * 100 # convert to cents
-
-  #   payment_intent = Stripe::PaymentIntent.create(
-  #     amount: amount.to_i,
-  #     currency: 'usd',
-  #     customer: @current_user.stripe_customer_id,
-  #     automatic_payment_methods: { enabled: true },
-  #     setup_future_usage: 'off_session' # saves card for later use
-  #   )
-
-  #   render json: { client_secret: payment_intent.client_secret, status_code: 200 }, status: :ok
-  # rescue => e
-  #   render json: { error: e.message }, status: :unprocessable_entity
-  # end
 
   def create_intent
     plan = Plan.find(params[:plan_id])
-    base_amount = plan.monthly_price.to_f
-    discount = @current_user.discount_percentage.to_f || 0
+    billing_cycle = params[:billing_cycle] # 'monthly' or 'yearly'
+    customer_id = ensure_stripe_customer(@current_user)
 
-    discounted_amount = base_amount - (base_amount * discount / 100)
-    amount_in_cents = (discounted_amount * 100).round
+    if billing_cycle == 'monthly'
+      amount = plan.monthly_price
 
-    payment_intent = Stripe::PaymentIntent.create(
-      amount: amount_in_cents,
-      currency: 'usd',
-      customer: @current_user.stripe_customer_id,
-      automatic_payment_methods: { enabled: true },
-      setup_future_usage: 'off_session'
-    )
-
-    render json: {
-      client_secret: payment_intent.client_secret,
-      discounted_amount: discounted_amount,
-      original_amount: base_amount,
-      discount_percentage: discount,
-      status_code: 200
-    }, status: :ok
-  rescue => e
-    render json: { error: e.message }, status: :unprocessable_entity
-  end
+      # Apply discount if present
+      if @current_user.discount_percentage.present?
+        discount = (amount * @current_user.discount_percentage) / 100.0
+        amount -= discount
+      end
 
       payment_intent = Stripe::PaymentIntent.create(
         amount: (amount * 100).to_i, # convert to cents
@@ -87,6 +58,8 @@ class Api::V1::SubscriptionsController < ApplicationController
 
       return render json: { error: 'Payment not successful' }, status: :unprocessable_entity if payment_intent.status != 'succeeded'
 
+      @current_user.subscriptions.update_all(status: 'inactive')
+
       subscription = Subscription.create!(
         user: @current_user,
         plan: plan,
@@ -96,6 +69,9 @@ class Api::V1::SubscriptionsController < ApplicationController
         end_date: 1.month.from_now,
         credits_limit: plan.credits
       )
+
+      total_credits = plan.credits + @current_user.credits_remaining
+      @current_user.update(credits_remaining: total_credits, total_credits: total_credits)
 
       render json: { subscription: subscription, status_code: 200 }
 
@@ -132,6 +108,9 @@ class Api::V1::SubscriptionsController < ApplicationController
       end
 
       stripe_sub = Stripe::Subscription.create(subscription_params)
+
+      @current_user.subscriptions.update_all(status: 'inactive')
+      
       subscription = Subscription.create!(
         user: @current_user,
         plan: plan,
@@ -141,6 +120,9 @@ class Api::V1::SubscriptionsController < ApplicationController
         stripe_subscription_id: stripe_sub.id,
         credits_limit: plan.credits
       )
+
+      total_credits = plan.credits + @current_user.credits_remaining  
+      @current_user.update(credits_remaining: total_credits, total_credits: total_credits)
 
       render json: { subscription: subscription, status_code: 200 }
     else
