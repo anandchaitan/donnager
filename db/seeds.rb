@@ -74,58 +74,73 @@ plans = [
     stripe_monthly_price_id: "",
     stripe_yearly_price_id: "",
     yearly_price: 0,
-    credits: 200,
+    credits: 50,
+    description: "Best for personal use",
     features: [
-      "10 AI emails/day",
-      "Basic templates",
-      "Single user access",
-      "Limited personalization"
+      "7 days free trail",
+      "20 Personalization credits",
+      "100 Contact exports",
+      "No integrations",
+      "No Customizations",
+      "No regenerations",
+      "Basic Analytics",
     ],
     default: true
   },
   {
     name: "Starter",
     monthly_price: 59,
-    yearly_price: 590,
-    stripe_monthly_price_id: "price_1RMOs5CMEr6FyDj3HkIFK94u",
-    stripe_yearly_price_id: "price_1RMOtKCMEr6FyDj3cG006oKK",
-    credits: 10_000,
+    yearly_price: 50,
+    stripe_monthly_price_id: "price_1RQnHyCMEr6FyDj3AFesEV3C",
+    stripe_yearly_price_id: "price_1RQnJJCMEr6FyDj33iD40srz",
+    credits: 2000,
+    description: "Essential features for small-scale outreach",
     features: [
-      "50 AI emails/day",
-      "Customizable templates",
-      "Email scheduling",
-      "1 Integration",
-      "Performance tracking"
+      "2000 Personalization credits",
+      "1000 Contact exports",
+      "CRM integrations",
+      "All Customizations",
+      "Re-generate intro lines",
+      "Performance Tracking",
+      "Support"
     ]
   },
   {
     name: "Core",
     monthly_price: 99,
-    yearly_price: 990,
-    credits: 40_000,
-    stripe_monthly_price_id: "price_1RMTLDCMEr6FyDj3UFVrnoHY",
-    stripe_yearly_price_id: "price_1RMTM2CMEr6FyDj31nNGFhFO",
+    yearly_price: 84,
+    credits: 5000,
+    stripe_monthly_price_id: "price_1RQnIGCMEr6FyDj3dXgJxuMd",
+    stripe_yearly_price_id: "price_1RQnJYCMEr6FyDj3NNWcSYS5",
+    description: "Advanced tools for growing teams and automated campaigns",
     features: [
-      "200 AI emails/day",
-      "Advanced personalization",
-      "Automated follow-ups",
-      "Multiple integrations",
-      "Team (Up to 3)"
+      "5000 Personalization credits",
+      "2000 Contact exports",
+      "CRM integrations",
+      "All Customizations",
+      "Re-generate intro lines",
+      "Performance Tracking",
+      "API integration",
+      "Full scale support",
     ]
   },
   {
     name: "Pro",
     monthly_price: 199,
-    yearly_price: 1990,
-    credits: 100_000,
-    stripe_monthly_price_id: "price_1RMTN9CMEr6FyDj3LpOOn5aO",
-    stripe_yearly_price_id: "price_1RMTMRCMEr6FyDj3FsfWB6zi",
+    yearly_price: 169,
+    credits: 10000,
+    stripe_monthly_price_id: "price_1RQnJrCMEr6FyDj3u5Etsya5",
+    stripe_yearly_price_id: "price_1RQnIXCMEr6FyDj3ZDlBGjtP",
+    description: "Advanced tools for growing teams and automated campaigns",
     features: [
-      "Custom AI Personalization",
-      "Dedicated Account Manager",
-      "API Integrations",
-      "Security Compliance",
-      "Unlimited team members"
+      "10000 Personalization credits",
+      "5000 Contact exports",
+      "CRM integrations",
+      "All Customizations",
+      "Re-generate intro lines",
+      "Performance Tracking",
+      "API Integration",
+      "Full scale support",
     ]
   },
   {
@@ -133,15 +148,16 @@ plans = [
     monthly_price: nil,
     yearly_price: nil,
     credits: nil,
+    description: "Custom solutions and premium support for large-scale outreach",
     features: [
-      "Custom AI models",
-      "Dedicated Manager",
-      "API & Integrations",
+      "SSO integration",
+      "Dedicated account representative",
       "Security & Compliance",
-      "Unlimited team members"
+      "Enterprise support",
     ]
   }
 ]
+
 
 plans.each do |plan|
   Plan.find_or_create_by!(name: plan[:name]) do |p|
