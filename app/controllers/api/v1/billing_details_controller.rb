@@ -1,5 +1,4 @@
 class Api::V1::BillingDetailsController < ApplicationController
-	include CsvMappingHelper
 	before_action :authorize_request
 	
 	def create
