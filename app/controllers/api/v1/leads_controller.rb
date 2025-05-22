@@ -1,7 +1,6 @@
 require 'csv'
 
 class Api::V1::LeadsController < ApplicationController
-  include CsvMappingHelper
   before_action :authorize_request
 
   def create
@@ -47,14 +46,21 @@ class Api::V1::LeadsController < ApplicationController
     end    
 
     campaign_name = File.basename(file.original_filename, File.extname(file.original_filename))
-    campaign = @current_user.campaigns.create!(name: campaign_name, status: :pending)
+    campaign = @current_user.campaigns.create!(name: campaign_name, status: :processing)
 
     temp_file_path = Rails.root.join("tmp", "#{SecureRandom.uuid}_#{file.original_filename}")
     File.open(temp_file_path, 'wb') { |f| f.write(file.read) }
+    
+    begin
+      create_csv_column_mappings(campaign, params[:mappings])
+    rescue => e
+      campaign.update(status: :failed)
+      raise e
+    end
 
-    CampaignLeadImportJob.perform_later(campaign.id, temp_file_path.to_s, params[:mappings])
+    CampaignLeadImportJob.perform_later(campaign.id, temp_file_path.to_s)
 
-    render json: { success: true, message: "Campaign created and processing started", campaign_id: campaign, status_code: 200 }
+    render json: { success: true, message: "Campaign created and processing started", campaign: CampaignSerializer.new(campaign), status_code: 200 }
   end
 
   def show
@@ -97,6 +103,7 @@ class Api::V1::LeadsController < ApplicationController
     return render_error('No column mappings found for this campaign') if column_mappings.blank?
   
     csv_headers = column_mappings.map(&:csv_column_name)
+    byebug
     max_personalizations = leads.map { |lead| lead.personalization_messages.size }.max || 0
     personalization_headers = (1..max_personalizations).map { |i| "Personalization #{i}" }
   
@@ -145,6 +152,23 @@ class Api::V1::LeadsController < ApplicationController
   end
   
   private
+
+  def create_csv_column_mappings(campaign, mappings_param)
+    mappings = mappings_param.is_a?(String) ? JSON.parse(mappings_param) : mappings_param
+
+    mapping_objs = mappings.map do |mapping|
+      campaign.csv_column_mappings.build(
+        csv_column_name: mapping["csv_column_name"],
+        linkedin_field: mapping["linkedin_field"]
+      )
+    end
+
+    if mapping_objs.all?(&:valid?)
+      CsvColumnMapping.import mapping_objs
+    else
+      raise ActiveRecord::RecordInvalid, "Invalid column mappings"
+    end
+  end
 
   def fetch_leads(campaign, params)
     if params[:select_all]

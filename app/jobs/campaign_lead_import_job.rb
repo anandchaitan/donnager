@@ -2,17 +2,10 @@ require 'csv'
 
 class CampaignLeadImportJob < ApplicationJob
   queue_as :default
-  include CsvMappingHelper
 
-  def perform(campaign_id, file_path, mappings)
+  def perform(campaign_id, file_path)
     campaign = Campaign.find(campaign_id)
 
-    begin
-      create_csv_column_mappings(campaign, mappings) if mappings.present?
-    rescue => e
-      campaign.update(status: :failed)
-      raise e
-    end
 
     CSV.foreach(file_path, headers: true, header_converters: lambda { |h| h.strip } ) do |row|
       linkedin_url = (row['LinkedIn'] || row['URL'])&.strip
