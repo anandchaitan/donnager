@@ -68,8 +68,8 @@ class Api::V1::Admin::TicketsController < ApplicationController
 		messages = @ticket.ticket_messages
                   .includes(:sender, :receiver)
                   .order(created_at: :desc)
-                  .limit(params[:limit] || 20)
-                  .offset(params[:offset] || 0)
+                  .page(params[:page] || 1)
+                  .per(params[:limit] || 20)
 
 		render json: {
 	    ticket_id: @ticket.id,
