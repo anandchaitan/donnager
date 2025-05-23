@@ -12,7 +12,7 @@ class UserSerializer < ActiveModel::Serializer
   end
 
   def personalization_count
-    object.company.personalization_count
+    object.company&.personalization_count.to_i
   end
 
 end
