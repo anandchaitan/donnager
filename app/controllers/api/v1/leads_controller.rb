@@ -9,11 +9,15 @@ class Api::V1::LeadsController < ApplicationController
     linkedin_url = params[:linkedin_url]
     raise ActionController::BadRequest, "Missing LinkedIn URL" if linkedin_url.blank?
 
-    # Check remaining credits
-    # if @current_user.credits_remaining <= 0
-    #   render json: { error: "You have no remaining credits to create a lead." }, status: :forbidden, status_code: 400
-    #   return
-    # end
+    credits_needed = @current_user.company.personalization_count.to_i
+
+    if credits_needed > @current_user.credits_remaining
+      render json: {
+        error: "You only have #{@current_user.credits_remaining} credits but need #{credits_needed} credits.",
+        status_code: 400
+      }, status: :bad_request
+      return
+    end    
     
     campaign = @current_user.campaigns.find_by_id(params[:campaign_id])
     campaign = @current_user.campaigns.create!(name: "Manual - #{Time.now.to_i}") unless campaign
@@ -28,19 +32,21 @@ class Api::V1::LeadsController < ApplicationController
     @current_user.expire_free_plan_if_needed
     file = params[:file] || params[:File]
     return render json: { success: false, error: "No file uploaded" }, status: :bad_request if file.blank?
-
+    byebug
     # Check remaining credits
     if @current_user.credits_remaining <= 0
-      render json: { error: "You have no remaining credits to create a lead." }, status: :forbidden, status_code: 400
+      render json: { error: "You have no remaining credits to create a lead.", status_code: 400 }, status: :forbidden
       return
     end
 
     csv_data = CSV.read(file.path, headers: true)
     number_of_rows = csv_data.size
-  
-    if number_of_rows > @current_user.credits_remaining
+
+    credits_needed = number_of_rows * @current_user.company.personalization_count.to_i
+    if credits_needed > @current_user.credits_remaining
       render json: {
-        error: "You only have #{@current_user.cedits_remaining} credits, but the file contains #{number_of_rows} rows."
+        error: "You only have #{@current_user.credits_remaining} credits but need #{credits_needed} credits.", 
+        status_code: 400
       }, status: :forbidden
       return
     end    
