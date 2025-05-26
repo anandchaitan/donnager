@@ -8,9 +8,12 @@ class UserSerializer < ActiveModel::Serializer
   end
 
   def profile_image_url
-    object.profile_image.url
+    return unless object.profile_image.attached?
+  
+    "https://#{ENV['AWS_BUCKET']}.s3.amazonaws.com/#{object.profile_image.key}"
   end
 
+  
   def personalization_count
     object.company&.personalization_count.to_i
   end
