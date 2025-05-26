@@ -38,7 +38,12 @@ Rails.application.configure do
     enable_starttls_auto: true
   }
   
-  config.action_cable.url = "ws://api.donnager.ai/api/v1/cable"
+  config.action_cable.url = "wss://api.donnager.ai/api/v1/cable"
 
+  config.action_cable.allowed_request_origins = [
+    "https://api.donnager.ai",
+    "https://app.donnager.ai"
+  ]
+ 
 
 end
