@@ -8,7 +8,7 @@ class Api::V1::PasswordsController < ApplicationController
     if user
       reset_token = SecureRandom.hex(10)
       user.update(reset_password_token: reset_token, reset_password_sent_at: Time.current)
-      UserMailer.password_reset_email(user, reset_token).deliver_now
+      UserMailer.password_reset_email(user, reset_token).deliver_later
       render json: { message: 'Password reset link has been sent to your email.', status_code: 200 }, status: :ok
     else
       render json: { error: 'Email not found', status_code: 400 }, status: :bad_request
