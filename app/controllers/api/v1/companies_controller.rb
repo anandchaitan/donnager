@@ -44,7 +44,15 @@ class Api::V1::CompaniesController < ApplicationController
   end
 
   def fetch_all_data
-    industries = Industry.select(:id, :name)
+    industries = if params[:page] == 'onboarding'
+      Industry.where(is_default: true).select(:id, :name)
+    else
+      industry_id = @current_user.company&.industry_id
+      default_scope = Industry.where(is_default: true)
+      industry_scope = industry_id.present? ? Industry.where(id: industry_id) : Industry.none
+      default_scope.or(industry_scope).select(:id, :name).distinct
+    end
+
     personalization_tones = PersonalizationTone.includes(:custom_tones).all
   
     render json: {
