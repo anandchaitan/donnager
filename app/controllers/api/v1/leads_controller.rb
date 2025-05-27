@@ -32,7 +32,7 @@ class Api::V1::LeadsController < ApplicationController
     @current_user.expire_free_plan_if_needed
     file = params[:file] || params[:File]
     return render json: { success: false, error: "No file uploaded" }, status: :bad_request if file.blank?
-    byebug
+
     # Check remaining credits
     if @current_user.credits_remaining <= 0
       render json: { error: "You have no remaining credits to create a lead.", status_code: 400 }, status: :forbidden
