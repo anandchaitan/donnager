@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_05_08_123533) do
+ActiveRecord::Schema[7.2].define(version: 2025_05_22_131511) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -173,14 +173,15 @@ ActiveRecord::Schema[7.2].define(version: 2025_05_08_123533) do
     t.text "instructions"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "message_type"
   end
 
   create_table "personalization_limits", force: :cascade do |t|
     t.string "name"
-    t.integer "character_limit"
     t.bigint "company_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "message_type"
     t.index ["company_id"], name: "index_personalization_limits_on_company_id"
   end
 
@@ -209,6 +210,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_05_08_123533) do
     t.datetime "updated_at", null: false
     t.string "stripe_monthly_price_id"
     t.string "stripe_yearly_price_id"
+    t.text "description"
   end
 
   create_table "priority_rankings", force: :cascade do |t|
@@ -224,12 +226,34 @@ ActiveRecord::Schema[7.2].define(version: 2025_05_08_123533) do
     t.datetime "start_date"
     t.datetime "end_date"
     t.string "billing_cycle"
-    t.integer "credits_remaining"
+    t.integer "credits_limit"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "stripe_subscription_id"
     t.index ["plan_id"], name: "index_subscriptions_on_plan_id"
     t.index ["user_id"], name: "index_subscriptions_on_user_id"
+  end
+
+  create_table "ticket_messages", force: :cascade do |t|
+    t.text "message", null: false
+    t.bigint "ticket_id", null: false
+    t.bigint "sender_id", null: false
+    t.bigint "receiver_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["receiver_id"], name: "index_ticket_messages_on_receiver_id"
+    t.index ["sender_id"], name: "index_ticket_messages_on_sender_id"
+    t.index ["ticket_id"], name: "index_ticket_messages_on_ticket_id"
+  end
+
+  create_table "tickets", force: :cascade do |t|
+    t.string "title"
+    t.text "description"
+    t.integer "status", default: 0
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id"], name: "index_tickets_on_user_id"
   end
 
   create_table "user_personalized_messages", force: :cascade do |t|
@@ -262,6 +286,12 @@ ActiveRecord::Schema[7.2].define(version: 2025_05_08_123533) do
     t.string "billing_country"
     t.string "billing_state"
     t.string "stripe_customer_id"
+    t.integer "credits_remaining", default: 0
+    t.integer "total_credits"
+    t.string "role"
+    t.integer "discount_percentage", default: 0
+    t.string "google_uid"
+    t.datetime "last_activity_at"
   end
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
@@ -269,19 +299,23 @@ ActiveRecord::Schema[7.2].define(version: 2025_05_08_123533) do
   add_foreign_key "campaigns", "users"
   add_foreign_key "companies", "industries"
   add_foreign_key "companies", "personalization_tones"
-  add_foreign_key "companies", "users"
-  add_foreign_key "companies_custom_tones", "companies"
+  add_foreign_key "companies", "users", on_delete: :cascade
+  add_foreign_key "companies_custom_tones", "companies", on_delete: :cascade
   add_foreign_key "companies_custom_tones", "custom_tones"
-  add_foreign_key "companies_priority_rankings", "companies"
+  add_foreign_key "companies_priority_rankings", "companies", on_delete: :cascade
   add_foreign_key "companies_priority_rankings", "priority_rankings"
   add_foreign_key "csv_column_mappings", "campaigns"
   add_foreign_key "custom_tones", "personalization_tones"
-  add_foreign_key "leads", "campaigns"
+  add_foreign_key "leads", "campaigns", on_delete: :cascade
   add_foreign_key "linkedin_profiles", "users"
-  add_foreign_key "personalization_limits", "companies"
+  add_foreign_key "personalization_limits", "companies", on_delete: :cascade
   add_foreign_key "personalization_messages", "leads"
   add_foreign_key "subscriptions", "plans"
   add_foreign_key "subscriptions", "users"
+  add_foreign_key "ticket_messages", "tickets"
+  add_foreign_key "ticket_messages", "users", column: "receiver_id"
+  add_foreign_key "ticket_messages", "users", column: "sender_id"
+  add_foreign_key "tickets", "users"
   add_foreign_key "user_personalized_messages", "personalization_messages"
   add_foreign_key "user_personalized_messages", "users"
 end
