@@ -44,7 +44,8 @@ class Api::V1::CompaniesController < ApplicationController
   end
 
   def fetch_all_data
-    industries = Industry.select(:id, :name)
+    industry_id = @current_user.company.industry_id
+    industries = Industry.where(is_default:true).or(Industry.where(id: industry_id)).select(:id, :name).distinct
     personalization_tones = PersonalizationTone.includes(:custom_tones).all
   
     render json: {
