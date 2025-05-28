@@ -5,11 +5,11 @@ pipelines:
     - step:
         name: Test SSH Connection
         script:
-          - echo "EC2_USER is '${EC2_USER}'"
-          - echo "EC2_IP is '${EC2_IP}'"
+          - echo "EC2_USER is $EC2_USER"
+          - echo "EC2_IP is $EC2_IP"
           - apt-get update && apt-get install -y openssh-client
           - mkdir -p ~/.ssh
-          - echo "$EC2_SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          - echo $EC2_SSH_PRIVATE_KEY > ~/.ssh/id_rsa
           - chmod 600 ~/.ssh/id_rsa
           - ssh-keyscan -H $EC2_IP >> ~/.ssh/known_hosts
           - ssh -o StrictHostKeyChecking=no $EC2_USER@$EC2_IP "echo 'SSH connection successful'"
