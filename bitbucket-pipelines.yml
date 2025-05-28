@@ -5,8 +5,8 @@ pipelines:
     - step:
         name: Test SSH Connection
         script:
-          - echo "EC2_USER is: $EC2_USER"
-          - echo "EC2_IP is: $EC2_IP"
+          - echo "EC2_USER is $EC2_USER"
+          - echo "EC2_IP is $EC2_IP"
           - apt-get update && apt-get install -y openssh-client
           - mkdir -p ~/.ssh
           - echo "$EC2_SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
