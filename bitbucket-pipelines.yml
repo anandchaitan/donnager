@@ -10,11 +10,4 @@ pipelines:
           - echo "$EC2_SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           - chmod 600 ~/.ssh/id_rsa
           - ssh-keyscan -H $EC2_IP >> ~/.ssh/known_hosts
-          - ssh -o StrictHostKeyChecking=no $EC2_USER@$EC2_IP << 'EOF'
-              echo "Connected to server"
-              cd /home/ubuntu/myapp
-              git pull origin main
-              bundle install
-              RAILS_ENV=production bundle exec rails db:migrate
-              RAILS_ENV=production bundle exec puma -C config/puma.rb >> log/puma.log 2>&1 &
-            EOF
+          - ssh -v -o StrictHostKeyChecking=no $EC2_USER@$EC2_IP "echo 'SSH connection successful'"
