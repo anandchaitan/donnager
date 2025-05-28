@@ -11,6 +11,7 @@ pipelines:
           - chmod 600 ~/.ssh/id_rsa
           - ssh-keyscan -H $EC2_IP >> ~/.ssh/known_hosts
           - ssh -o StrictHostKeyChecking=no $EC2_USER@$EC2_IP << 'EOF'
+              echo "Connected to server"
               cd /home/ubuntu/myapp
               git pull origin main
               bundle install
