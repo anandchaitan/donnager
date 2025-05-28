@@ -1,8 +1,15 @@
 require 'openai'
 
 class OpenaiPersonalizationService
-  def initialize(profile_data)
-    @profile_data = profile_data
+  FIELD_SEQUENCE = %i[
+    post_1 post_2 post_3 post_4 post_5
+    experiences
+    about
+    headline
+  ].freeze
+
+  def initialize(lead)
+    @lead = lead
     @client = OpenAI::Client.new
   end
 
@@ -16,23 +23,53 @@ class OpenaiPersonalizationService
 
     instruction = PersonalizationInstruction.where(message_type:message_type).first&.instructions || default_instructions[message_type]
 
-    response = @client.chat(
-      parameters: {
-        model: "gpt-4o",
-        temperature: 0.7,
-        top_p: 1,
-        max_tokens: 500,
-        messages: [
-          { role: "system", content: "You are a helpful assistant." },
-          { role: "user", content: instruction },
-          { role: "user", content: @profile_data.to_json }
-        ]
-      }
-    )
+    hit_count = @lead.openai_hits_count || 0
+    hit_count += 1
+    
+    next_input = next_openai_input(@lead, hit_count)
+    if next_input
 
-    response.dig("choices", 0, "message", "content")&.strip
+      profile_data = @lead.attributes.symbolize_keys.except(*FIELD_SEQUENCE)
+      field = next_input[:field]
+      profile_data[field] = next_input[:content]     
+
+      response = @client.chat(
+        parameters: {
+          model: "gpt-4o",
+          temperature: 0.7,
+          top_p: 1,
+          max_tokens: 500,
+          messages: [
+            { role: "system", content: "You are a helpful assistant." },
+            { role: "user", content: instruction },
+            { role: "user", content: profile_data.to_json }
+          ]
+        }
+      )
+      @lead.update!(openai_hits_count: hit_count)
+      response.dig("choices", 0, "message", "content")&.strip
+    else
+      @lead.update!(openai_hits_count: 0)
+      puts "No more data to send to OpenAI."
+    end  
   rescue => e
     Rails.logger.error "OpenAI Error: #{e.message}"
     nil
   end
+
+  def next_openai_input(lead, hit_count)
+
+    available_fields = FIELD_SEQUENCE.select do |field|
+      lead.send(field).present?
+    end
+  
+    return nil if hit_count <= 0 || hit_count > available_fields.size
+  
+    field = available_fields[hit_count - 1] # zero-based index
+    value = lead.send(field)
+  
+    { field: field, content: value }
+  end
+  
+
 end

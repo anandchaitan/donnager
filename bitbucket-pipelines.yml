@@ -1,30 +1,21 @@
-image: ubuntu:22.04
+image: ruby:3.1.4
 
 pipelines:
   default:
     - step:
-
-        name: Deploy from self-hosted runner
-
-        runs-on:
-          - self.hosted
-          - linux
-
+        name: Deploy to EC2
+        caches:
+          - bundler
         script:
-          - apt update && apt install -y openssh-client
-          - echo "Running deployment on AWS server"          
-          - |
-            ssh ubuntu@52.23.227.176 << 'EOF'
-              cd /home/ubuntu/donnager
-              
-              git fetch origin
-              git checkout single_linkedin_profile
-              git pull origin single_linkedin_profile
-
-              source ~/.rvm/scripts/rvm
-              rvm use 3.1.4
-              mkdir -p tmp/sockets
+          - apt-get update && apt-get install -y openssh-client
+          - mkdir -p ~/.ssh
+          - echo "$EC2_SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          - chmod 600 ~/.ssh/id_rsa
+          - ssh-keyscan -H $EC2_IP >> ~/.ssh/known_hosts
+          - ssh -o StrictHostKeyChecking=no $EC2_USER@$EC2_IP << 'EOF'
+              cd /home/ubuntu/myapp
+              git pull origin main
               bundle install
-              bundle exec rails db:migrate
-              dotenv bundle exec puma -C config/puma.rb >> log/puma.log 2>&1 &
-            EOF            
+              RAILS_ENV=production bundle exec rails db:migrate
+              RAILS_ENV=production bundle exec puma -C config/puma.rb >> log/puma.log 2>&1 &
+            EOF

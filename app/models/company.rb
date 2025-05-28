@@ -16,7 +16,8 @@ class Company < ApplicationRecord
 
   has_many :personalization_limits, dependent: :destroy
 
-  after_create :create_personalization_limits_and_default_priority_rankings
+  after_create :create_default_priority_rankings
+  after_save :create_personalization_limits, if: :saved_change_to_personalization_count?
   #before_save :scrap_user_linkedin_profile
 
 
@@ -64,6 +65,8 @@ class Company < ApplicationRecord
   end
 
   def create_personalization_limits
+    personalization_limits.destroy_all
+    
     message_types = ["linkedin", "cold_email", "full_email"]
 
     personalization_count.to_i.times do |i|
