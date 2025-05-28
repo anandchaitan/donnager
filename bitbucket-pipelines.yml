@@ -3,11 +3,11 @@ image: ruby:3.1.4
 pipelines:
   default:
     - step:
-        name: Deploy to EC2
+        name: Test SSH Connection
         script:
           - apt-get update && apt-get install -y openssh-client
           - mkdir -p ~/.ssh
           - echo "$EC2_SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           - chmod 600 ~/.ssh/id_rsa
           - ssh-keyscan -H $EC2_IP >> ~/.ssh/known_hosts
-          - ssh -v -o StrictHostKeyChecking=no $EC2_USER@$EC2_IP "echo 'SSH connection successful'"
+          - ssh -o StrictHostKeyChecking=no $EC2_USER@$EC2_IP "echo 'SSH connection successful'"
