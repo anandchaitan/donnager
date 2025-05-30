@@ -6,7 +6,7 @@ class Api::V1::AuthController < ApplicationController
   def sign_up
     @user = User.new(user_params)
     if @user.save
-      UserMailer.verification_email(@user).deliver_now
+      UserMailer.verification_email(@user).deliver_now #TODO code refactor
       render json: { message: 'User signed up successfully. Please verify your email.', status_code: 200 }, status: :created
     else
       render json: { error: @user.errors.full_messages.join(', '), status_code: 400 }, status: :bad_request
