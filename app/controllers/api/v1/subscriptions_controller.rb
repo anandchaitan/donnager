@@ -1,7 +1,5 @@
 class Api::V1::SubscriptionsController < ApplicationController
   before_action :authorize_request
-  #before_action :find_plan, only: [:create]
-  #skip_before_action :verify_authenticity_token, only: [:stripe_webhooks]
 
 
   def index
@@ -11,24 +9,24 @@ class Api::V1::SubscriptionsController < ApplicationController
 
   def create_intent
     plan = Plan.find(params[:plan_id])
-    billing_cycle = params[:billing_cycle] # 'monthly' or 'yearly'
+    billing_cycle = params[:billing_cycle]
     customer_id = ensure_stripe_customer(@current_user)
 
     if billing_cycle == 'monthly'
       amount = plan.monthly_price
 
-      # Apply discount if present
       if @current_user.discount_percentage.present?
         discount = (amount * @current_user.discount_percentage) / 100.0
         amount -= discount
       end
 
       payment_intent = Stripe::PaymentIntent.create(
-        amount: (amount * 100).to_i, # convert to cents
+        amount: (amount * 100).to_i,
         currency: 'usd',
         customer: customer_id,
         automatic_payment_methods: { enabled: true },
-        setup_future_usage: 'off_session'
+        setup_future_usage: 'off_session',
+        metadata: { user_id: @current_user.id, plan_id: plan.id }
       )
 
       render json: { client_secret: payment_intent.client_secret, status_code: 200 }, status: :ok
@@ -45,88 +43,18 @@ class Api::V1::SubscriptionsController < ApplicationController
     end
   end
 
-  # Create final subscription (monthly or yearly)
   def create
     plan = Plan.find(params[:plan_id])
     billing_cycle = params[:billing_cycle]
-
     customer_id = ensure_stripe_customer(@current_user)
 
-    if billing_cycle == 'monthly'
-      payment_intent_id = params[:payment_intent_id]
-      payment_intent = Stripe::PaymentIntent.retrieve(payment_intent_id)
-
-      return render json: { error: 'Payment not successful' }, status: :unprocessable_entity if payment_intent.status != 'succeeded'
-
-      @current_user.subscriptions.update_all(status: 'inactive')
-
-      subscription = Subscription.create!(
-        user: @current_user,
-        plan: plan,
-        billing_cycle: 'monthly',
-        status: 'active',
-        start_date: Time.current,
-        end_date: 1.month.from_now,
-        credits_limit: plan.credits
-      )
-
-      total_credits = plan.credits + @current_user.credits_remaining
-      @current_user.update(credits_remaining: total_credits, total_credits: total_credits)
-
-      render json: { subscription: subscription, status_code: 200 }
-
-    elsif billing_cycle == 'yearly'
-      payment_method_id = params[:payment_intent_id]
-      price_id = plan.stripe_yearly_price_id
-
-      Stripe::PaymentMethod.attach(payment_method_id, { customer: customer_id })
-      Stripe::Customer.update(customer_id, {
-        invoice_settings: { default_payment_method: payment_method_id }
-      })
-
-      subscription_params = {
-        customer: customer_id,
-        items: [{ price: price_id }],
-        metadata: {
-          user_id: @current_user.id,
-          plan_id: plan.id
-        }
-      }
-      if @current_user.discount_percentage.present?
-        coupon_id = "yearly_#{@current_user.discount_percentage}_off"
-        # Ensure coupon exists
-        begin
-          Stripe::Coupon.retrieve(coupon_id)
-        rescue Stripe::InvalidRequestError
-          Stripe::Coupon.create(
-            id: coupon_id,
-            percent_off: @current_user.discount_percentage,
-            duration: 'forever'
-          )
-        end
-        subscription_params[:discounts] = [{ coupon: coupon_id }]
-      end
-
-      stripe_sub = Stripe::Subscription.create(subscription_params)
-
-      @current_user.subscriptions.update_all(status: 'inactive')
-      
-      subscription = Subscription.create!(
-        user: @current_user,
-        plan: plan,
-        billing_cycle: 'yearly',
-        status: 'active',
-        start_date: Time.current,
-        stripe_subscription_id: stripe_sub.id,
-        credits_limit: plan.credits
-      )
-
-      total_credits = plan.credits + @current_user.credits_remaining  
-      @current_user.update(credits_remaining: total_credits, total_credits: total_credits)
-
-      render json: { subscription: subscription, status_code: 200 }
+    case billing_cycle
+    when 'monthly'
+      handle_monthly_subscription(plan, customer_id)
+    when 'yearly'
+      handle_yearly_subscription(plan, customer_id)
     else
-      render json: { error: 'Invalid billing_cycle',status_code: 400 }, status: :bad_request
+      render json: { error: 'Invalid billing_cycle', status_code: 400 }, status: :bad_request
     end
   rescue => e
     render json: { error: e.message, status_code: 400 }, status: :unprocessable_entity
@@ -164,6 +92,57 @@ class Api::V1::SubscriptionsController < ApplicationController
   end
 
   private
+
+  def handle_monthly_subscription(plan, customer_id)
+    payment_intent_id = params[:payment_intent_id]
+    payment_intent = Stripe::PaymentIntent.retrieve(payment_intent_id)
+
+    unless payment_intent.status == 'succeeded'
+      return render json: { error: 'Payment not successful' }, status: :unprocessable_entity
+    end
+    # We assume webhook will handle subscription creation
+    render json: { subscription: subscription, status_code: 200 }
+  end
+
+  def handle_yearly_subscription(plan, customer_id)
+    payment_method_id = params[:payment_intent_id]
+    price_id = plan.stripe_yearly_price_id
+
+    Stripe::PaymentMethod.attach(payment_method_id, customer: customer_id)
+    Stripe::Customer.update(customer_id, invoice_settings: { default_payment_method: payment_method_id })
+
+    subscription_params = {
+      customer: customer_id,
+      items: [{ price: price_id }],
+      metadata: {
+        user_id: @current_user.id,
+        plan_id: plan.id
+      }
+    }
+    apply_coupon_if_applicable(subscription_params)
+
+    stripe_sub = Stripe::Subscription.create(subscription_params)
+
+    render json: { subscription: subscription, status_code: 200 }
+  end
+
+  def apply_coupon_if_applicable(subscription_params)
+    return unless @current_user.discount_percentage.present?
+
+    coupon_id = "yearly_#{@current_user.discount_percentage}_off"
+
+    begin
+      Stripe::Coupon.retrieve(coupon_id)
+    rescue Stripe::InvalidRequestError
+      Stripe::Coupon.create(
+        id: coupon_id,
+        percent_off: @current_user.discount_percentage,
+        duration: 'forever'
+      )
+    end
+
+    subscription_params[:discounts] = [{ coupon: coupon_id }]
+  end
 
   def find_plan
     @plan = Plan.find(params[:subscription][:plan_id])

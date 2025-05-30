@@ -83,6 +83,7 @@ Rails.application.routes.draw do
       end
       resources :billing_details, only: [:create, :show]
       get "credits_graph",to: 'subscriptions#credits_graph'
+      post '/webhooks/stripe', to: 'webhooks#stripe'
     end
   end
 end
