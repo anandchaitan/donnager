@@ -99,6 +99,6 @@ class Api::V1::AuthController < ApplicationController
   private
 
   def user_params
-    params.permit(:email, :password, :password_confirmation, :email_verified)
+    params.permit(:email, :password, :password_confirmation, :email_verified, :first_name, :last_name)
   end
 end
