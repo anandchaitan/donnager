@@ -35,12 +35,12 @@ Rails.application.configure do
   Rails.application.routes.default_url_options[:host] = 'http://localhost:3000'
 
   config.action_mailer.smtp_settings = {
-    address:              ENV["SMTP_ADDRESS"],
-    port:                 ENV["SMTP_PORT"],
-    domain:               ENV["SMTP_DOMAIN"],
-    user_name:            ENV["SMTP_USERNAME"],
-    password:             ENV["SMTP_PASSWORD"],
-    authentication:       'plain',
+    address: 'smtp.gmail.com',     # Correct SMTP server
+    port: 587,                     # Use 587 for TLS, 465 for SSL
+    domain: 'gmail.com',           # Correct domain
+    user_name: "anuragyuvasoft297@gmail.com",
+    password: "tknttuubkfwlaype",
+    authentication: 'plain',
     enable_starttls_auto: true
   }
 
