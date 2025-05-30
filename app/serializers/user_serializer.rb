@@ -10,7 +10,7 @@ class UserSerializer < ActiveModel::Serializer
   def profile_image_url
     return unless object.profile_image.attached?
   
-    "https://#{ENV['AWS_BUCKET']}.s3.amazonaws.com/#{object.profile_image.key}"
+    "https://s3.amazonaws.com/#{ENV['AWS_BUCKET']}/#{object.profile_image.key}"
   end
 
   
