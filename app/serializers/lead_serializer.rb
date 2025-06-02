@@ -6,6 +6,7 @@ class LeadSerializer < ActiveModel::Serializer
              :email,
              :mobile,
              :linkedin_url,
+             :profile_image_url,
              :headline,
              :location,
              :about,
@@ -21,5 +22,10 @@ class LeadSerializer < ActiveModel::Serializer
              :post_5
 
              has_many :personalization_messages, serializer: PersonalizationMessageSerializer
+
+  def profile_image_url
+    return unless object.profile_image.attached?
+    "https://s3.amazonaws.com/#{ENV['AWS_BUCKET']}/#{object.profile_image.key}"
+  end
 
 end
