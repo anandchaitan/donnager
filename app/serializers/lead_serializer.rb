@@ -3,7 +3,7 @@ class LeadSerializer < ActiveModel::Serializer
              :first_name,
              :last_name,
              :full_name,
-             :linkedin_profile_url,
+             :linkedin_profile_image_url,
              :email,
              :mobile,
              :linkedin_url,

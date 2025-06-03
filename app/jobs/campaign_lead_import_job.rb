@@ -27,7 +27,7 @@ class CampaignLeadImportJob < ApplicationJob
       linkedin_url: linkedin_url,
       first_name: scraped_data['firstName'],
       last_name: scraped_data['lastName'],
-      linkedin_profile_url: scraped_data['profilePic'],
+      linkedin_profile_image_url: scraped_data['profilePic'],
       full_name: "#{scraped_data['firstName']} #{scraped_data['lastName']}",
       headline: scraped_data['headline'],
       location: scraped_data['location'],
