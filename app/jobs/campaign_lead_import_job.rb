@@ -3,18 +3,31 @@ require 'csv'
 class CampaignLeadImportJob < ApplicationJob
   queue_as :default
 
-  def perform(campaign_id, file_path)
+  def perform(campaign_id, linkedin_url, file_path)
     campaign = Campaign.find(campaign_id)
 
-
-    CSV.foreach(file_path, headers: true, header_converters: lambda { |h| h.strip } ) do |row|
-      linkedin_url = (row['linkedin'] || row['Linkedin'] || row['LinkedIn'] || row['URL'])&.strip
-      next if linkedin_url.blank?
-
+    if linkedin_url.present?
       begin
-        lead = create_lead_from_linkedin(campaign, linkedin_url)
+        create_lead_from_linkedin(campaign, linkedin_url)
       rescue => e
-        lead = campaign.leads.create(linkedin_url: linkedin_url, error_message: "Invalid LinkedIn URL - #{e.message}")
+        campaign.leads.create(
+          linkedin_url: linkedin_url,
+          error_message: "Invalid LinkedIn URL - #{e.message}"
+        )
+      end
+    elsif file_path.present?
+      CSV.foreach(file_path, headers: true, header_converters: ->(h) { h.strip }) do |row|
+        linkedin_url = (row['linkedin'] || row['Linkedin'] || row['LinkedIn'] || row['URL'])&.strip
+        next if linkedin_url.blank?
+
+        begin
+          create_lead_from_linkedin(campaign, linkedin_url)
+        rescue => e
+          campaign.leads.create(
+            linkedin_url: linkedin_url,
+            error_message: "Invalid LinkedIn URL - #{e.message}"
+          )
+        end
       end
     end
 
@@ -45,5 +58,4 @@ class CampaignLeadImportJob < ApplicationJob
       post_5: scraped_data[:"Post 5"]
     )
   end
-  
 end
