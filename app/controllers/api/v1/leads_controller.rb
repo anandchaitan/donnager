@@ -22,7 +22,7 @@ class Api::V1::LeadsController < ApplicationController
     campaign = @current_user.campaigns.find_by_id(params[:campaign_id])
     campaign = @current_user.campaigns.create!(name: "Manual - #{Time.now.to_i}", status: :processing) unless campaign
     # lead = create_lead_from_linkedin(campaign, linkedin_url)
-    CampaignLeadImportJob.perform_later(campaign.id, nil, linkedin_url)
+    CampaignLeadImportJob.perform_later(campaign.id, linkedin_url, nil)
     render json: { campaign: campaign , status_code: 200 }, status: :created
   rescue StandardError => e
     render json: { error: e.message }, status: :unprocessable_entity
@@ -64,7 +64,7 @@ class Api::V1::LeadsController < ApplicationController
       raise e
     end
 
-    CampaignLeadImportJob.perform_later(campaign.id, temp_file_path.to_s, nil)
+    CampaignLeadImportJob.perform_later(campaign.id, nil, temp_file_path.to_s)
 
     render json: { success: true, message: "Campaign created and processing started", campaign: CampaignSerializer.new(campaign), status_code: 200 }
   end
