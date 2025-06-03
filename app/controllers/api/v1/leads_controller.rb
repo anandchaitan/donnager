@@ -1,5 +1,4 @@
 require 'csv'
-require 'open-uri'
 
 class Api::V1::LeadsController < ApplicationController
   before_action :authorize_request
@@ -208,14 +207,13 @@ class Api::V1::LeadsController < ApplicationController
 
   def create_lead_from_linkedin(campaign, linkedin_url)
     scraped_data = LeadScraperService.new(linkedin_url).scrape
-
-    lead = campaign.leads.new(
+    campaign.leads.create!(
       linkedin_url: linkedin_url,
       first_name: scraped_data['firstName'],
       last_name: scraped_data['lastName'],
       full_name: "#{scraped_data['firstName']} #{scraped_data['lastName']}",
       headline: scraped_data['headline'],
-      location: scraped_data['addressWithCountry'] || scraped_data['location'],
+      location: scraped_data['location'],
       about: scraped_data['summary'],
       email: scraped_data['email'],
       mobile: scraped_data['phone'],
@@ -229,23 +227,6 @@ class Api::V1::LeadsController < ApplicationController
       post_4: scraped_data[:"Post 4"],
       post_5: scraped_data[:"Post 5"]
     )
-
-    # Attach profile image from LinkedIn
-    if scraped_data['profilePic'].present?
-      begin
-        downloaded_image = URI.open(scraped_data['profilePic'])
-        lead.profile_image.attach(
-          io: downloaded_image,
-          filename: "linkedin_#{SecureRandom.hex(6)}.jpg",
-          content_type: 'image/jpeg'
-        )
-      rescue => e
-        Rails.logger.error "Failed to attach profile image: #{e.message}"
-      end
-    end
-    # Save the lead (important before generating S3 URL)
-    lead.save!
-    lead
   end
 
 end

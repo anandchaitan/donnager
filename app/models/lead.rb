@@ -4,8 +4,6 @@ class Lead < ApplicationRecord
 
   after_create :create_personalization_messages
 
-  has_one_attached :profile_image
-
   private
 
   def create_personalization_messages
