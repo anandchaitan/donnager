@@ -46,7 +46,7 @@ Rails.application.configure do
 
   config.action_cable.url = "ws://localhost:3000/api/v1/cable"
 
-  #config.hosts << "b6da-103-9-14-232.ngrok-free.app"
+  config.hosts << "1ac1-2409-40c4-f4-3f17-45f2-5cd8-dc65-cc1a.ngrok-free.app"
 
 
 end

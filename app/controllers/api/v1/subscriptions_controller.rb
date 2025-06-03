@@ -26,6 +26,8 @@ class Api::V1::SubscriptionsController < ApplicationController
         customer: customer_id,
         automatic_payment_methods: { enabled: true },
         setup_future_usage: 'off_session',
+        confirmation_method: 'manual',
+        confirm: false        
         metadata: { user_id: @current_user.id, plan_id: plan.id }
       )
 
@@ -100,9 +102,10 @@ class Api::V1::SubscriptionsController < ApplicationController
     unless payment_intent.status == 'succeeded'
       return render json: { error: 'Payment not successful' }, status: :unprocessable_entity
     end
-    # We assume webhook will handle subscription creation
-    render json: { subscription: subscription, status_code: 200 }
-  end
+    # Assume webhook is setting subscription asynchronously
+    render json: {
+      message: 'Payment successful. Subscription will be created shortly via webhook.'
+    }, status: :ok  end
 
   def handle_yearly_subscription(plan, customer_id)
     payment_method_id = params[:payment_intent_id]
@@ -123,7 +126,7 @@ class Api::V1::SubscriptionsController < ApplicationController
 
     stripe_sub = Stripe::Subscription.create(subscription_params)
 
-    render json: { subscription: subscription, status_code: 200 }
+    render json: { subscription: stripe_sub, status_code: 200 }
   end
 
   def apply_coupon_if_applicable(subscription_params)
