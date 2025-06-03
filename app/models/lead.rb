@@ -3,6 +3,7 @@ class Lead < ApplicationRecord
   has_many :personalization_messages, dependent: :destroy
 
   after_create :create_personalization_messages
+  validates :linkedin_profile_url, format: URI::DEFAULT_PARSER.make_regexp(%w[http https]), allow_blank: true
 
   private
 

@@ -210,6 +210,7 @@ class Api::V1::LeadsController < ApplicationController
     campaign.leads.create!(
       linkedin_url: linkedin_url,
       first_name: scraped_data['firstName'],
+      linkedin_profile_url: scraped_data['profilePic'],
       last_name: scraped_data['lastName'],
       full_name: "#{scraped_data['firstName']} #{scraped_data['lastName']}",
       headline: scraped_data['headline'],
