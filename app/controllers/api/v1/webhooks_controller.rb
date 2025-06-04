@@ -69,11 +69,13 @@ class Api::V1::WebhooksController < ApplicationController
 
 	def handle_invoice_payment_failed(event)
 		invoice = event.data.object	
-		user = User.find_by(id: invoice.metadata["user_id"])
-		subscription = user.subscriptions.find_by(stripe_subscription_id: invoice.subscription) if user
-		return unless user && subscription
-		# Your handling logic here
-		subscription.update(status: 'failed')
+		subscription_id = invoice.parent.subscription_details.subscription
+		local_subscription = Subscription.find_by(stripe_subscription_id: subscription_id)
+
+		return unless local_subscription
+	
+		# Update local subscription status
+		local_subscription.update(status: 'failed')
 	end	
 	
 	def create_subscriptions_and_credit_broadcast(user, plan, subscription_id, billing_cycle)
