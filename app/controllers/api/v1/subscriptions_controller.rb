@@ -106,27 +106,35 @@ class Api::V1::SubscriptionsController < ApplicationController
       message: 'Payment successful. Subscription will be created shortly via webhook.', status_code: 200
     }, status: :ok  end
 
-  def handle_yearly_subscription(plan, customer_id)
-    payment_method_id = params[:payment_intent_id]
-    price_id = plan.stripe_yearly_price_id
-
-    Stripe::PaymentMethod.attach(payment_method_id, customer: customer_id)
-    Stripe::Customer.update(customer_id, invoice_settings: { default_payment_method: payment_method_id })
-
-    subscription_params = {
-      customer: customer_id,
-      items: [{ price: price_id }],
-      metadata: {
-        user_id: @current_user.id,
-        plan_id: plan.id
+    def handle_yearly_subscription(plan, customer_id)
+      payment_method_id = params[:payment_intent_id]
+      price_id = plan.stripe_yearly_price_id
+    
+      # Attach the payment method to the customer
+      Stripe::PaymentMethod.attach(payment_method_id, customer: customer_id)
+    
+      # Set default payment method for the customer
+      Stripe::Customer.update(
+        customer_id,
+        invoice_settings: { default_payment_method: payment_method_id }
+      )
+    
+      # Create the subscription with metadata (on subscription only)
+      subscription_params = {
+        customer: customer_id,
+        items: [{ price: price_id }],
+        metadata: {
+          user_id: @current_user.id,
+          plan_id: plan.id
+        }
       }
-    }
-    apply_coupon_if_applicable(subscription_params)
+    
+      apply_coupon_if_applicable(subscription_params)
 
-    stripe_sub = Stripe::Subscription.create(subscription_params)
-
-    render json: { subscription: stripe_sub, status_code: 200 }
-  end
+      stripe_sub = Stripe::Subscription.create(subscription_params)    
+      render json: { subscription: stripe_sub, status_code: 200 }
+    end
+    
 
   def apply_coupon_if_applicable(subscription_params)
     return unless @current_user.discount_percentage.to_i > 0

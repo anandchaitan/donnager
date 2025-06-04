@@ -30,11 +30,11 @@ class Api::V1::WebhooksController < ApplicationController
 
 	private
 
-	def handle_subscription_deleted(subscription)
-		user = User.find_by(id: subscription.data.object.metadata.user_id)
+	def handle_subscription_deleted(event)
+		user = User.find_by(id: event.data.object.metadata.user_id)
 		return unless user
 	
-		local_subscription = user.subscriptions.find_by(stripe_subscription_id: subscription.id)
+		local_subscription = user.subscriptions.find_by(stripe_subscription_id: event.data.object.id)
 		return unless local_subscription
 	
 		# Update local subscription status
@@ -45,25 +45,28 @@ class Api::V1::WebhooksController < ApplicationController
 	
 	def handle_yearly_subscription_invoice(event)
 		invoice = event.data.object
-		user_id = invoice.metadata["user_id"]
-		plan_id = invoice.metadata["plan_id"]
+		user_id = invoice.parent.subscription_details.metadata.user_id
+		plan_id = invoice.parent.subscription_details.metadata.plan_id
+		subscription_id = invoice.parent.subscription_details.subscription
 	
 		user = User.find_by(id: user_id)
 		plan = Plan.find_by(id: plan_id)
 		return unless user && plan
-		create_subscriptions_and_credit_broadcast(user, plan)
+		create_subscriptions_and_credit_broadcast(user, plan, subscription_id, 'yearly')
 	end
+
 	def handle_payment_intent_succeeded(event)
 		intent = event.data.object
 		user = User.find_by(id: intent.metadata.user_id)
 		plan = Plan.find_by(id: intent.metadata.plan_id)
-	
+		subscription_id = intent&.metadata&.subscription_id
 		return unless user && plan
-		create_subscriptions_and_credit_broadcast(user, plan)
+		create_subscriptions_and_credit_broadcast(user, plan, subscription_id)
 	
 	rescue => e
 		Rails.logger.error("[StripeWebhook] Error in handle_payment_intent: #{e.message}")
 	end
+
 	def handle_invoice_payment_failed(event)
 		invoice = event.data.object	
 		user = User.find_by(id: invoice.metadata["user_id"])
@@ -73,16 +76,17 @@ class Api::V1::WebhooksController < ApplicationController
 		subscription.update(status: 'failed')
 	end	
 	
-	def create_subscriptions_and_credit_broadcast(user, plan)
+	def create_subscriptions_and_credit_broadcast(user, plan, subscription_id, billing_cycle)
 		user.subscriptions.update_all(status: 'inactive')
 		Subscription.create!(
 			user: user,
 			plan: plan,
-			billing_cycle: 'monthly',
+			billing_cycle: billing_cycle,
 			status: 'active',
 			start_date: Time.current,
-			end_date: 1.month.from_now,
-			credits_limit: plan.credits
+			end_date: billing_cycle == 'yearly' ? 1.year.from_now : 1.month.from_now,
+			credits_limit: plan.credits,
+			stripe_subscription_id: subscription_id
 		)	
 		total_credits = user.credits_remaining + plan.credits
 		user.update!(credits_remaining: total_credits, total_credits: total_credits)
