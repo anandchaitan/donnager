@@ -26,8 +26,7 @@ class Api::V1::SubscriptionsController < ApplicationController
         customer: customer_id,
         automatic_payment_methods: { enabled: true },
         setup_future_usage: 'off_session',
-        confirmation_method: 'manual',
-        confirm: false        
+        confirm: false,
         metadata: { user_id: @current_user.id, plan_id: plan.id }
       )
 
@@ -104,7 +103,7 @@ class Api::V1::SubscriptionsController < ApplicationController
     end
     # Assume webhook is setting subscription asynchronously
     render json: {
-      message: 'Payment successful. Subscription will be created shortly via webhook.'
+      message: 'Payment successful. Subscription will be created shortly via webhook.', status_code: 200
     }, status: :ok  end
 
   def handle_yearly_subscription(plan, customer_id)
@@ -130,7 +129,7 @@ class Api::V1::SubscriptionsController < ApplicationController
   end
 
   def apply_coupon_if_applicable(subscription_params)
-    return unless @current_user.discount_percentage.present?
+    return unless @current_user.discount_percentage.to_i > 0
 
     coupon_id = "yearly_#{@current_user.discount_percentage}_off"
 
