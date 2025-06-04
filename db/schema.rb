@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2025_05_30_103406) do
+ActiveRecord::Schema[7.2].define(version: 2025_06_03_072326) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "plpgsql"
 
@@ -141,6 +141,7 @@ ActiveRecord::Schema[7.2].define(version: 2025_05_30_103406) do
     t.string "post_5"
     t.string "error_message"
     t.integer "openai_hits_count", default: 0
+    t.string "linkedin_profile_image_url"
     t.index ["campaign_id"], name: "index_leads_on_campaign_id"
   end
 
