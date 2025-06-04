@@ -59,9 +59,9 @@ class Api::V1::WebhooksController < ApplicationController
 		intent = event.data.object
 		user = User.find_by(id: intent.metadata.user_id)
 		plan = Plan.find_by(id: intent.metadata.plan_id)
-		subscription_id = intent&.metadata&.subscription_id
 		return unless user && plan
-		create_subscriptions_and_credit_broadcast(user, plan, subscription_id)
+
+		create_subscriptions_and_credit_broadcast(user, plan, subscription_id=nil, 'monthly')
 	
 	rescue => e
 		Rails.logger.error("[StripeWebhook] Error in handle_payment_intent: #{e.message}")
