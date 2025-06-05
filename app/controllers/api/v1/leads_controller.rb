@@ -4,7 +4,7 @@ class Api::V1::LeadsController < ApplicationController
   before_action :authorize_request
 
   def create
-    @current_user.expire_free_plan_if_needed
+    #@current_user.expire_free_plan_if_needed
 
     linkedin_url = params[:linkedin_url]
     raise ActionController::BadRequest, "Missing LinkedIn URL" if linkedin_url.blank?
@@ -29,7 +29,7 @@ class Api::V1::LeadsController < ApplicationController
   end
   
   def create_bulk_lead
-    @current_user.expire_free_plan_if_needed
+    #@current_user.expire_free_plan_if_needed
     file = params[:file] || params[:File]
     return render json: { success: false, error: "No file uploaded" }, status: :bad_request if file.blank?
 
@@ -52,7 +52,7 @@ class Api::V1::LeadsController < ApplicationController
     end    
 
     campaign_name = File.basename(file.original_filename, File.extname(file.original_filename))
-    campaign = @current_user.campaigns.create!(name: campaign_name, status: :processing)
+    campaign = @current_user.campaigns.create!(name: campaign_name, status: :processing, is_csv:true)
 
     temp_file_path = Rails.root.join("tmp", "#{SecureRandom.uuid}_#{file.original_filename}")
     File.open(temp_file_path, 'wb') { |f| f.write(file.read) }
