@@ -11,38 +11,31 @@ class Api::V1::SubscriptionsController < ApplicationController
     plan = Plan.find(params[:plan_id])
     billing_cycle = params[:billing_cycle]
     customer_id = ensure_stripe_customer(@current_user)
-
+  
     if billing_cycle == 'monthly'
-      amount = plan.monthly_price
-
-      if @current_user.discount_percentage.present?
-        discount = (amount * @current_user.discount_percentage) / 100.0
-        amount -= discount
-      end
-
-      payment_intent = Stripe::PaymentIntent.create(
-        amount: (amount * 100).to_i,
-        currency: 'usd',
-        customer: customer_id,
-        automatic_payment_methods: { enabled: true },
-        setup_future_usage: 'off_session',
-        confirm: false,
-        metadata: { user_id: @current_user.id, plan_id: plan.id }
-      )
-
-      render json: { client_secret: payment_intent.client_secret, status_code: 200 }, status: :ok
-    
+      price_id = plan.stripe_monthly_price_id
+  
     elsif billing_cycle == 'yearly'
-      setup_intent = Stripe::SetupIntent.create(
-        customer: customer_id,
-        automatic_payment_methods: { enabled: true }
-      )
-
-      render json: { client_secret: setup_intent.client_secret, status_code: 200 }, status: :ok
+      price_id = plan.stripe_yearly_price_id
+  
     else
-      render json: { error: 'Invalid billing_cycle',status_code: 400 }, status: :bad_request
+      return render json: { error: 'Invalid billing_cycle', status_code: 400 }, status: :bad_request
     end
+  
+    # Create a SetupIntent for collecting the card
+    setup_intent = Stripe::SetupIntent.create(
+      customer: customer_id,
+      automatic_payment_methods: { enabled: true }
+    )
+  
+    render json: {
+      client_secret: setup_intent.client_secret,
+      price_id: price_id,
+      billing_cycle: billing_cycle,
+      status_code: 200
+    }, status: :ok
   end
+  
 
   def create
     plan = Plan.find(params[:plan_id])
@@ -51,9 +44,9 @@ class Api::V1::SubscriptionsController < ApplicationController
 
     case billing_cycle
     when 'monthly'
-      handle_monthly_subscription(plan, customer_id)
+      handle_subscription(plan, customer_id, plan.stripe_monthly_price_id, 'monthly')
     when 'yearly'
-      handle_yearly_subscription(plan, customer_id)
+      handle_subscription(plan, customer_id, plan.stripe_yearly_price_id, 'yearly')
     else
       render json: { error: 'Invalid billing_cycle', status_code: 400 }, status: :bad_request
     end
@@ -92,50 +85,71 @@ class Api::V1::SubscriptionsController < ApplicationController
     render json: { data:, categories:, status_code: 200 }
   end
 
+  def cancel
+    subscription = Subscription.find_by(stripe_subscription_id: params[:stripe_subscription_id], user_id: @current_user.id)
+
+    unless subscription&.stripe_subscription_id && subscription.status == 'active'
+      return render json: {
+        error: 'Active subscription not found',
+        status_code: 404
+      }, status: :not_found
+    end
+
+    # Prevent cancellation if billing cycle is yearly
+    if subscription.billing_cycle == 'yearly'
+      return render json: {
+        error: 'Yearly subscriptions cannot be canceled until the subscription period ends.',
+        status_code: 400
+      }, status: :bad_request
+    end    
+  
+
+    Stripe::Subscription.cancel(subscription.stripe_subscription_id)
+  
+    render json: {
+      message: 'Subscription cancelled immediately successfully.',
+      status_code: 200
+    }, status: :ok
+  
+  rescue Stripe::StripeError => e
+    render json: {
+      error: e.message,
+      status_code: 400
+    }, status: :unprocessable_entity
+  end
+    
   private
 
-  def handle_monthly_subscription(plan, customer_id)
-    payment_intent_id = params[:payment_intent_id]
-    payment_intent = Stripe::PaymentIntent.retrieve(payment_intent_id)
-
-    unless payment_intent.status == 'succeeded'
-      return render json: { error: 'Payment not successful' }, status: :unprocessable_entity
-    end
-    # Assume webhook is setting subscription asynchronously
-    render json: {
-      message: 'Payment successful. Subscription will be created shortly via webhook.', status_code: 200
-    }, status: :ok  end
-
-    def handle_yearly_subscription(plan, customer_id)
-      payment_method_id = params[:payment_intent_id]
-      price_id = plan.stripe_yearly_price_id
-    
-      # Attach the payment method to the customer
-      Stripe::PaymentMethod.attach(payment_method_id, customer: customer_id)
-    
-      # Set default payment method for the customer
-      Stripe::Customer.update(
-        customer_id,
-        invoice_settings: { default_payment_method: payment_method_id }
-      )
-    
-      # Create the subscription with metadata (on subscription only)
-      subscription_params = {
-        customer: customer_id,
-        items: [{ price: price_id }],
-        metadata: {
-          user_id: @current_user.id,
-          plan_id: plan.id
-        }
+  def handle_subscription(plan, customer_id, price_id, billing_cycle)
+    payment_method_id = params[:payment_method_id] || params[:payment_intent_id] # fallback for legacy
+  
+    # Attach the payment method to the customer
+    Stripe::PaymentMethod.attach(payment_method_id, customer: customer_id)
+  
+    # Set default payment method for the customer
+    Stripe::Customer.update(
+      customer_id,
+      invoice_settings: { default_payment_method: payment_method_id }
+    )
+  
+    # Build subscription parameters
+    subscription_params = {
+      customer: customer_id,
+      items: [{ price: price_id }],
+      metadata: {
+        user_id: @current_user.id,
+        plan_id: plan.id,
+        billing_cycle: billing_cycle
       }
-    
-      apply_coupon_if_applicable(subscription_params)
-
-      stripe_sub = Stripe::Subscription.create(subscription_params)    
-      render json: { subscription: stripe_sub, status_code: 200 }
-    end
-    
-
+    }
+  
+    apply_coupon_if_applicable(subscription_params)
+  
+    stripe_sub = Stripe::Subscription.create(subscription_params)
+  
+    render json: { subscription: stripe_sub, status_code: 200 }
+  end
+      
   def apply_coupon_if_applicable(subscription_params)
     return unless @current_user.discount_percentage.to_i > 0
 

@@ -16,8 +16,6 @@ class Api::V1::WebhooksController < ApplicationController
 			return head :bad_request
 		end
 		case event.type
-		when 'payment_intent.succeeded'
-			handle_payment_intent_succeeded(event)
 		when 'invoice.payment_succeeded'
 			handle_yearly_subscription_invoice(event)
 		when 'invoice.payment_failed'
@@ -47,24 +45,13 @@ class Api::V1::WebhooksController < ApplicationController
 		invoice = event.data.object
 		user_id = invoice.parent.subscription_details.metadata.user_id
 		plan_id = invoice.parent.subscription_details.metadata.plan_id
+		billing_cycle = invoice.parent.subscription_details.metadata.billing_cycle
 		subscription_id = invoice.parent.subscription_details.subscription
 	
 		user = User.find_by(id: user_id)
 		plan = Plan.find_by(id: plan_id)
 		return unless user && plan
-		create_subscriptions_and_credit_broadcast(user, plan, subscription_id, 'yearly')
-	end
-
-	def handle_payment_intent_succeeded(event)
-		intent = event.data.object
-		user = User.find_by(id: intent.metadata.user_id)
-		plan = Plan.find_by(id: intent.metadata.plan_id)
-		return unless user && plan
-
-		create_subscriptions_and_credit_broadcast(user, plan, subscription_id=nil, 'monthly')
-	
-	rescue => e
-		Rails.logger.error("[StripeWebhook] Error in handle_payment_intent: #{e.message}")
+		create_subscriptions_and_credit_broadcast(user, plan, subscription_id, billing_cycle)
 	end
 
 	def handle_invoice_payment_failed(event)

@@ -1,6 +1,6 @@
 class UserSerializer < ActiveModel::Serializer
 
-  attributes :id, :first_name, :last_name, :email, :profile_image_url, :is_onboarded, :credits_remaining, :total_credits, :role, :created_at, :current_plan,:discount_percentage, :personalization_count, :subscription_expiry_message
+  attributes :id, :first_name, :last_name, :email, :profile_image_url, :is_onboarded, :credits_remaining, :total_credits, :role, :created_at, :current_plan,:discount_percentage, :personalization_count, :subscription_expiry_message, :current_plan_id
 
 
   def current_plan
@@ -13,6 +13,9 @@ class UserSerializer < ActiveModel::Serializer
     "https://s3.amazonaws.com/#{ENV['AWS_BUCKET']}/#{object.profile_image.key}"
   end
 
+  def current_plan_id
+    object.active_subscription&.plan&.id
+  end
   
   def personalization_count
     object.company&.personalization_count.to_i

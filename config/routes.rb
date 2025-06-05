@@ -80,6 +80,7 @@ Rails.application.routes.draw do
       end
       resources :subscriptions, only: [:create, :update, :show] do 
         post :create_intent, on: :collection
+        post :cancel, on: :collection
       end
       resources :billing_details, only: [:create, :show]
       get "credits_graph",to: 'subscriptions#credits_graph'
