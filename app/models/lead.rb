@@ -10,7 +10,7 @@ class Lead < ApplicationRecord
     return if campaign.is_csv?
 
     formatted_date = created_at.strftime('%Y-%m-%d')
-    campaign.update(name: "#{name} - #{formatted_date}")
+    campaign.update(name: "#{full_name} - #{formatted_date}")
   end
 
   def create_personalization_messages
