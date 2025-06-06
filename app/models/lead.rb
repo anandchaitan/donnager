@@ -2,9 +2,16 @@ class Lead < ApplicationRecord
   belongs_to :campaign
   has_many :personalization_messages, dependent: :destroy
 
-  after_create :create_personalization_messages
+  after_create :create_personalization_messages, :update_campaign_name_unless_csv
 
   private
+
+  def update_campaign_name_unless_csv
+    return if campaign.is_csv?
+
+    formatted_date = created_at.strftime('%Y-%m-%d')
+    campaign.update(name: "#{name} - #{formatted_date}")
+  end
 
   def create_personalization_messages
     user = campaign.user
