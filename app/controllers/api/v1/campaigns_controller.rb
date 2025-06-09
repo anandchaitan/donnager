@@ -15,8 +15,23 @@ class Api::V1::CampaignsController < ApplicationController
 
   def show
     if @campaign
+
+    sort_column = 'full_name'
+    sort_direction = params[:sort_direction] == 'desc' ? 'desc' : 'asc'
+    page = params[:page] || 1
+    per_page = params[:per_page] || 10
+
+    sorted_leads = @campaign.leads.order("#{sort_column} #{sort_direction}").page(page).per(per_page)
+ 
+
       render json: {
         campaign: CampaignSerializer.new(@campaign),
+        leads: ActiveModel::Serializer::CollectionSerializer.new(sorted_leads, serializer: LeadSerializer),
+        leads_pagination: {
+          current_page: sorted_leads.current_page,
+          total_pages: sorted_leads.total_pages,
+          total_count: sorted_leads.total_count
+        },        
         status_code: 200
       }, status: :ok
     else
