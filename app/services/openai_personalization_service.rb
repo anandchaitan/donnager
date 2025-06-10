@@ -27,12 +27,13 @@ class OpenaiPersonalizationService
     hit_count += 1
     
     next_input = next_openai_input(@lead, hit_count)
+
     if next_input
 
       profile_data = @lead.attributes.symbolize_keys.except(*FIELD_SEQUENCE)
       field = next_input[:field]
-      profile_data[field] = next_input[:content]     
-
+      profile_data[field] = next_input[:content]
+      profile_data[:has_posts] = @lead.lead_has_posts?
       response = @client.chat(
         parameters: {
           model: "gpt-4o",

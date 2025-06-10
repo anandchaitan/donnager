@@ -4,6 +4,11 @@ class Lead < ApplicationRecord
 
   after_create :create_personalization_messages, :update_campaign_name_unless_csv
 
+  def lead_has_posts?
+    [post_1, post_2, post_3, post_4, post_5].all?(&:present?)
+  end
+
+
   private
 
   def update_campaign_name_unless_csv
