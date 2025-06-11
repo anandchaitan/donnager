@@ -31,7 +31,7 @@ class LeadScraperService
   # Step 1: Trigger the actor run using POST
   def trigger_actor_run(actor_id)
 
-    run_input = ( actor_id == 'dev_fusion~linkedin-profile-scraper' ) ? { "profileUrls" => [ @linkedin_url ] } : { "username" => @linkedin_url }
+    run_input = ( actor_id == 'dev_fusion~linkedin-profile-scraper' ) ? { "profileUrls" => [ @linkedin_url ] } : { "username" => @linkedin_url,  "total_posts": 6 }
 
     response = HTTParty.post(
       "#{BASE_URL}/acts/#{actor_id}/runs?token=#{API_TOKEN}",
