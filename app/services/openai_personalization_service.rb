@@ -2,10 +2,13 @@ require 'openai'
 
 class OpenaiPersonalizationService
   FIELD_SEQUENCE = %i[
-    post_1 post_2 post_3 post_4 post_5
+    post_6 post_5 post_4 post_3 post_2 post_1
     experiences
     about
     headline
+    skills
+    educations
+    recommendations
   ].freeze
 
   def initialize(lead)
