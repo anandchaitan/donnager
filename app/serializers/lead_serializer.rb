@@ -19,8 +19,15 @@ class LeadSerializer < ActiveModel::Serializer
              :post_2,
              :post_3,
              :post_4,
-             :post_5
+             :post_5,
+             :campaign_id,
+             :is_csv
+
 
              has_many :personalization_messages, serializer: PersonalizationMessageSerializer
+
+  def is_csv
+    object.campaign.is_csv
+  end
 
 end
