@@ -16,7 +16,8 @@ class CampaignLeadImportJob < ApplicationJob
         )
       end
     elsif file_path.present?
-      CSV.foreach(file_path, headers: true, header_converters: ->(h) { h.strip }) do |row|
+      CSV.foreach(file_path, headers: true, header_converters: ->(h) { h.strip }).each_with_index do |row, index|
+        row_number = index+2
         linkedin_url = (row['linkedin'] || row['Linkedin'] || row['LinkedIn'] || row['URL'])&.strip
         next if linkedin_url.blank?
 
@@ -24,14 +25,23 @@ class CampaignLeadImportJob < ApplicationJob
           create_lead_from_linkedin(campaign, linkedin_url)
         rescue => e
           campaign.leads.create(
+            first_name: extract_field(row, ['first_name', 'firstname', 'FirstName', 'firstName']),
+            last_name: extract_field(row, ['last_name', 'lastname', 'LastName', 'lastName']),
             linkedin_url: linkedin_url,
-            error_message: "Invalid LinkedIn URL - #{e.message}"
+            error_message: "Invalid LinkedIn URL for row #{row_number}"
           )
         end
       end
     end
 
     campaign.update(status: :completed)
+  end
+
+  def extract_field(row, keys)
+    keys.each do |key|
+      return row[key] if row[key].present?
+    end
+    nil
   end
 
   def create_lead_from_linkedin(campaign, linkedin_url)
