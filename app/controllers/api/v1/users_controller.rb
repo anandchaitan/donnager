@@ -14,7 +14,7 @@ class Api::V1::UsersController < ApplicationController
         status_code: 200
       }, status: :ok
     else
-      render json: { error: @current_user.errors.full_messages.join(', ') }, status: :unprocessable_entity
+      render json: { error: @current_user.errors.full_messages.join(', '), status_code: 400 }, status: :unprocessable_entity
     end
   end
   

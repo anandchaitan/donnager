@@ -3,7 +3,7 @@ class User < ApplicationRecord
   
   validates :google_uid, uniqueness: true, allow_nil: true
   validates :email, presence: true, uniqueness: true
-  #validate :image_size_validation
+  validate :image_size_validation
 
   before_create :generate_verification_token
 
@@ -30,6 +30,14 @@ class User < ApplicationRecord
 
   def generate_verification_token
     self.verification_token = SecureRandom.hex(10) if verification_token.blank?
+  end
+
+  def image_size_validation
+    return unless profile_image.attached?
+    
+    if profile_image.blob.byte_size > 1.megabytes
+      errors.add(:profile_image, 'is too large (maximum is 1MB)')
+    end
   end
 
   def verify_email!(token)
