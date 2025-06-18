@@ -6,7 +6,7 @@ class Campaign < ApplicationRecord
   after_save :broadcast_completed_status, if: -> { saved_change_to_status? }
 
   def broadcast_completed_status
-    CampaignChannel.broadcast_to(user, { status: 'completed', campaign_id: id })
+    CampaignChannel.broadcast_to(user, { status: 'completed', campaign_id: id, name: name })
   end
 
 end

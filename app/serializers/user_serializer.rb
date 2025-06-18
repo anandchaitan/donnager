@@ -1,7 +1,10 @@
 class UserSerializer < ActiveModel::Serializer
 
-  attributes :id, :first_name, :last_name, :email, :profile_image_url, :is_onboarded, :credits_remaining, :total_credits, :role, :created_at, :current_plan,:discount_percentage, :personalization_count, :subscription_expiry_message, :current_plan_id
+  attributes :id, :first_name, :last_name, :email, :profile_image_url, :is_onboarded, :credits_remaining, :total_credits, :role, :created_at, :current_plan,:discount_percentage, :personalization_count, :subscription_expiry_message, :current_plan_id, :billing_cycle
 
+  def billing_cycle
+    object.active_subscription&.billing_cycle
+  end
 
   def current_plan
     object.active_subscription&.plan&.name
