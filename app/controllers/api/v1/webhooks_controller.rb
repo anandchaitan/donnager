@@ -79,6 +79,6 @@ class Api::V1::WebhooksController < ApplicationController
 		)	
 		total_credits = user.credits_remaining + plan.credits
 		user.update!(credits_remaining: total_credits, total_credits: total_credits)
-		CreditsChannel.broadcast_to(user, { credits_remaining: user.credits_remaining,total_credits: user.total_credits, plan_id: plan.id })
+		CreditsChannel.broadcast_to(user, { credits_remaining: user.credits_remaining,total_credits: user.total_credits, current_plan_id: plan.id, billing_cycle: billing_cycle })
 	end
 end
