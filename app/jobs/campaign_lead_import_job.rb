@@ -3,12 +3,12 @@ require 'csv'
 class CampaignLeadImportJob < ApplicationJob
   queue_as :default
 
-  def perform(campaign_id, linkedin_url, file_path)
+  def perform(campaign_id, linkedin_url, file_path, mappings_param)
     campaign = Campaign.find(campaign_id)
 
     if linkedin_url.present?
       begin
-        create_lead_from_linkedin(campaign, linkedin_url)
+        create_lead_from_linkedin(campaign, linkedin_url, nil, nil)
       rescue => e
         campaign.leads.create(
           linkedin_url: linkedin_url,
@@ -16,13 +16,19 @@ class CampaignLeadImportJob < ApplicationJob
         )
       end
     elsif file_path.present?
+
+      mappings = mappings_param.is_a?(String) ? JSON.parse(mappings_param) : mappings_param
+
+      linkedin_url_column = mappings[3]["Personal LinkedIn"]
+  
+
       CSV.foreach(file_path, headers: true, header_converters: ->(h) { h.strip }).each_with_index do |row, index|
         row_number = index+2
-        linkedin_url = (row['linkedin'] || row['Linkedin'] || row['LinkedIn'] || row['URL'])&.strip
+        linkedin_url = (row[linkedin_url_column])&.strip
         next if linkedin_url.blank?
 
         begin
-          create_lead_from_linkedin(campaign, linkedin_url)
+          create_lead_from_linkedin(campaign, linkedin_url, row, mappings)
         rescue => e
           campaign.leads.create(
             first_name: extract_field(row, ['first_name', 'firstname', 'FirstName', 'firstName']),
@@ -44,7 +50,12 @@ class CampaignLeadImportJob < ApplicationJob
     nil
   end
 
-  def create_lead_from_linkedin(campaign, linkedin_url)
+  def create_lead_from_linkedin(campaign, linkedin_url, row, mapping)
+    full_name_column = mapping.present? ? mapping[0]["Full Name"] : nil
+    company_name_column = mapping.present? ? mapping[1]["Company Name"] : nil
+    linkedin_column = mapping.present? ? mapping[3]["Personal LinkedIn"] : nil
+    email_column = mapping.present? ? mapping[2]["Email"] : nil
+    byebug
     scraped_data = LeadScraperService.new(linkedin_url).scrape
     campaign.leads.create!(
       linkedin_url: linkedin_url,
@@ -69,7 +80,11 @@ class CampaignLeadImportJob < ApplicationJob
       post_3: scraped_data[:"Post 3"],
       post_4: scraped_data[:"Post 4"],
       post_5: scraped_data[:"Post 5"],
-      post_6: scraped_data[:"Post 6"]
+      post_6: scraped_data[:"Post 6"],
+      csv_full_name: full_name_column.present? ? row[full_name_column] : nil,
+      csv_company_name: company_name_column.present? ? row[company_name_column] : nil,
+      csv_email: email_column.present? ? row[email_column] : nil,
+      csv_linkedin: linkedin_column.present? ? row[linkedin_column] : nil
     )
   end
 end

@@ -22,7 +22,7 @@ class Api::V1::LeadsController < ApplicationController
     campaign = @current_user.campaigns.find_by_id(params[:campaign_id])
     campaign = @current_user.campaigns.create!(name: "Manual - #{Time.now.to_i}", status: :processing) unless campaign
     # lead = create_lead_from_linkedin(campaign, linkedin_url)
-    CampaignLeadImportJob.perform_later(campaign.id, linkedin_url, nil)
+    CampaignLeadImportJob.perform_later(campaign.id, linkedin_url, nil, nil)
     render json: { campaign: campaign , status_code: 200 }, status: :created
   rescue StandardError => e
     render json: { error: e.message }, status: :unprocessable_entity
@@ -57,14 +57,14 @@ class Api::V1::LeadsController < ApplicationController
     temp_file_path = Rails.root.join("tmp", "#{SecureRandom.uuid}_#{file.original_filename}")
     File.open(temp_file_path, 'wb') { |f| f.write(file.read) }
     
-    begin
-      create_csv_column_mappings(campaign, params[:mappings])
-    rescue => e
-      campaign.update(status: :failed)
-      raise e
-    end
+    # begin
+    #   create_csv_column_mappings(campaign, params[:mappings])
+    # rescue => e
+    #   campaign.update(status: :failed)
+    #   raise e
+    # end
 
-    CampaignLeadImportJob.perform_later(campaign.id, nil, temp_file_path.to_s)
+    CampaignLeadImportJob.perform_later(campaign.id, nil, temp_file_path.to_s, params[:mappings])
 
     render json: { success: true, message: "Campaign created and processing started", campaign: CampaignSerializer.new(campaign), status_code: 200 }
   end
@@ -105,15 +105,15 @@ class Api::V1::LeadsController < ApplicationController
     leads = fetch_leads(campaign, params)
     return render_error('No matching leads found') if leads.blank?
   
-    column_mappings = campaign.csv_column_mappings.order(:id)
-    return render_error('No column mappings found for this campaign') if column_mappings.blank?
+    #column_mappings = campaign.csv_column_mappings.order(:id)
+    #return render_error('No column mappings found for this campaign') if column_mappings.blank?
   
-    csv_headers = column_mappings.map(&:csv_column_name)
+    csv_headers = ['Full Name', 'Company Name', 'Email', 'Personal Linkedin']
 
     max_personalizations = leads.map { |lead| lead.personalization_messages.size }.max || 0
     personalization_headers = (1..max_personalizations).map { |i| "Personalization #{i}" }
   
-    csv_data = generate_csv(leads, column_mappings, csv_headers, personalization_headers, max_personalizations)
+    csv_data = generate_csv(leads, csv_headers, personalization_headers, max_personalizations)
     
     response.headers['status_code'] = '200'
     
@@ -184,12 +184,12 @@ class Api::V1::LeadsController < ApplicationController
     end
   end
   
-  def generate_csv(leads, mappings, headers, personalization_headers, max_personalizations)
+  def generate_csv(leads, headers, personalization_headers, max_personalizations)
     "\uFEFF" + CSV.generate(headers: true) do |csv|
       csv << headers + personalization_headers
   
       leads.each do |lead|
-        row = mappings.map { |m| safe_lead_field(lead, m.linkedin_field) }
+        row = ['csv_full_name', 'csv_company_name', 'csv_email', 'csv_linkedin'].map { |m| safe_lead_field(lead, m) }
         personalizations = lead.personalization_messages.map(&:content)
         row += personalizations + Array.new(max_personalizations - personalizations.size, nil)
         csv << row
