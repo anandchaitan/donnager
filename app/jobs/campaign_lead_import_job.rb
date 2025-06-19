@@ -55,7 +55,6 @@ class CampaignLeadImportJob < ApplicationJob
     company_name_column = mapping.present? ? mapping[1]["Company Name"] : nil
     linkedin_column = mapping.present? ? mapping[3]["Personal LinkedIn"] : nil
     email_column = mapping.present? ? mapping[2]["Email"] : nil
-    byebug
     scraped_data = LeadScraperService.new(linkedin_url).scrape
     campaign.leads.create!(
       linkedin_url: linkedin_url,
