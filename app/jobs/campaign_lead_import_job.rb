@@ -20,7 +20,11 @@ class CampaignLeadImportJob < ApplicationJob
       mappings = mappings_param.is_a?(String) ? JSON.parse(mappings_param) : mappings_param
 
       linkedin_url_column = mappings[3]["Personal LinkedIn"]
-  
+      
+      start_time = Time.current
+      progress_count = 0
+      total_leads = CSV.read(file_path, headers: true).count { |row| row[linkedin_url_column].present? }
+
 
       CSV.foreach(file_path, headers: true, header_converters: ->(h) { h.strip }).each_with_index do |row, index|
         row_number = index+2
@@ -37,6 +41,12 @@ class CampaignLeadImportJob < ApplicationJob
             error_message: "Invalid LinkedIn URL for row #{row_number}"
           )
         end
+
+        progress_count += 1
+        elapsed_time = Time.current - start_time
+        average_time_per_lead = elapsed_time / progress_count
+        estimated_remaining_time = average_time_per_lead * (total_leads - progress_count)
+        CampaignProgressChannel.broadcast_to(campaign.user, { campaign_id: campaign.id, progress_count: progress_count, estimated_remaining_time:estimated_remaining_time })
       end
     end
 
