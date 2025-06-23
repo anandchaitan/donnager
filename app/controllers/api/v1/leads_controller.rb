@@ -66,7 +66,7 @@ class Api::V1::LeadsController < ApplicationController
 
     CampaignLeadImportJob.perform_later(campaign.id, nil, temp_file_path.to_s, params[:mappings])
 
-    render json: { success: true, message: "Campaign created and processing started", campaign: CampaignSerializer.new(campaign), status_code: 200 }
+    render json: { success: true, message: "Campaign created and processing started", campaign: CampaignSerializer.new(campaign), status_code: 200, total_count: number_of_rows }
   end
 
   def show
