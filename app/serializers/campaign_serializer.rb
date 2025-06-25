@@ -23,15 +23,15 @@ class CampaignSerializer < ActiveModel::Serializer
   end
 
   def high_score_count
-    20
+    object.leads.with_score_above(60).count
   end
   
   def medium_score_count
-    10
+    object.leads.with_score_between(41, 60).count
   end
 
   def low_score_count
-    5
+    object.leads.with_score_below(40).count
   end
 
 end
