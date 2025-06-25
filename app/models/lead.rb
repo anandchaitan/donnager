@@ -5,6 +5,11 @@ class Lead < ApplicationRecord
   after_create :create_personalization_messages, :update_campaign_name_unless_csv
   before_save :calculate_score
 
+  scope :with_score_between, ->(min, max) { where(score: min..max) }
+  scope :with_score_above,   ->(min)      { where("score > ?", min) }
+  scope :with_score_below,   ->(max)      { where("score < ?", max) }
+
+
   def lead_has_posts?
     [post_1, post_2, post_3, post_4, post_5].all?(&:present?)
   end
