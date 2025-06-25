@@ -3,6 +3,7 @@ class Lead < ApplicationRecord
   has_many :personalization_messages, dependent: :destroy
 
   after_create :create_personalization_messages, :update_campaign_name_unless_csv
+  before_save :calculate_score
 
   def lead_has_posts?
     [post_1, post_2, post_3, post_4, post_5].all?(&:present?)
@@ -10,6 +11,27 @@ class Lead < ApplicationRecord
 
 
   private
+  
+  def calculate_score
+    total_points = 12.0
+    score = 0
+
+    # Posts
+    (1..6).each do |i|
+      score += 1 if self.send("post_#{i}").present?
+    end
+
+    # Profile fields
+    score += 1 if headline.present?
+    score += 1 if about.present?
+    score += 1 if experiences.present? && experiences.any?
+    score += 1 if skills.present? && skills.any?
+    score += 1 if educations.present? && educations.any?
+    score += 1 if recommendations.present? && recommendations.any?
+
+    # Convert to percentage
+    self.score = ((score / total_points) * 100).to_i
+  end
 
   def update_campaign_name_unless_csv
     return if campaign.is_csv?

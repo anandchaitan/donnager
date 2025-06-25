@@ -7,7 +7,10 @@ class CampaignSerializer < ActiveModel::Serializer
              :updated_at,
              :error_count,
              :completed_count,
-             :is_csv
+             :is_csv,
+             :high_score_count,
+             :medium_score_count,
+             :low_score_count
 
   has_many :csv_column_mappings, serializer: CsvColumnMappingSerializer
 
@@ -18,5 +21,17 @@ class CampaignSerializer < ActiveModel::Serializer
   def completed_count
     object.leads.where(error_message: nil).count
   end
+
+  def high_score_count
+    20
+  end
   
+  def medium_score_count
+    10
+  end
+
+  def low_score_count
+    5
+  end
+
 end
