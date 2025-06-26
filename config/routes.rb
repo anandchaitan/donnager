@@ -4,7 +4,6 @@ Rails.application.routes.draw do
   mount Sidekiq::Web => '/sidekiq'
   mount ActionCable.server => '/api/v1/cable'
 
-
   namespace :api do
     namespace :v1 do
       resources :tickets, only: [:index, :show, :create] do
@@ -17,6 +16,15 @@ Rails.application.routes.draw do
         end
       end
       namespace :admin do
+        resources :analytics, only: [:index] do
+          collection do
+            get :revenue_graph
+            get :customer_composition_graph
+            get :plan_breakdown_graph
+            get :top_countries_graph
+            get :revenue_by_region_graph
+          end
+        end
         resource :personalization_instructions, only: [:show, :update]
         resources :tickets, only: [:index, :show, :create, :update] do
           member do
@@ -85,6 +93,7 @@ Rails.application.routes.draw do
       resources :billing_details, only: [:create, :show]
       get "credits_graph",to: 'subscriptions#credits_graph'
       post '/webhooks/stripe', to: 'webhooks#stripe'
+
     end
   end
 end
