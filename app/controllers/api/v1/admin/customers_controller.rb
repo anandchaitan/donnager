@@ -4,13 +4,12 @@ class Api::V1::Admin::CustomersController < ApplicationController
   before_action :set_customer, only: [:show, :add_credits, :destroy, :update_discount]
 
   def index
-    @customers = User.all
+    @customers = User.order(created_at: :desc)
     customers = ActiveModelSerializers::SerializableResource.new(@customers, each_serializer: CustomerSerializer)
     render json: {
       customers: customers,
       status_code: 200
     }, status: :ok
-
   end
 
   def show
@@ -41,6 +40,7 @@ class Api::V1::Admin::CustomersController < ApplicationController
 
   def destroy
     begin
+      
       @customer.destroy
       render json: { message: "Customer deleted successfully", status_code: 200 }
     rescue ActiveRecord::RecordNotDestroyed => e
