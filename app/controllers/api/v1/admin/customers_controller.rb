@@ -4,10 +4,11 @@ class Api::V1::Admin::CustomersController < ApplicationController
   before_action :set_customer, only: [:show, :add_credits, :destroy, :update_discount]
 
   def index
-    @customers = User.order(created_at: :desc)
+    @customers = User.order(created_at: :desc).page(params[:page]).per( params[:per_page] || 10 )
     customers = ActiveModelSerializers::SerializableResource.new(@customers, each_serializer: CustomerSerializer)
     render json: {
       customers: customers,
+      meta: pagination_dict(@customers),
       status_code: 200
     }, status: :ok
   end
@@ -71,4 +72,14 @@ class Api::V1::Admin::CustomersController < ApplicationController
   def render_error(message, status = :bad_request)
     render json: { error: message, status_code: Rack::Utils::SYMBOL_TO_STATUS_CODE[status] }, status: status
   end
+
+  def  pagination_dict(object)
+    {
+      current_page: object.current_page,
+      next_page: object.next_page,
+      total_pages: object.total_pages,
+      total_count: object.total_count,
+    }
+  end
+
 end
