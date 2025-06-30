@@ -40,7 +40,6 @@ class Api::V1::Admin::CustomersController < ApplicationController
 
   def destroy
     begin
-      
       @customer.destroy
       render json: { message: "Customer deleted successfully", status_code: 200 }
     rescue ActiveRecord::RecordNotDestroyed => e
