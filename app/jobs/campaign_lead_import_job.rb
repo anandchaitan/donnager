@@ -78,6 +78,7 @@ class CampaignLeadImportJob < ApplicationJob
       email: scraped_data['email'],
       mobile: scraped_data['phone'],
       company_name: scraped_data['companyName'],
+      donnager_company_name: campaign.user&.company&.name,
       designation: scraped_data['jobTitle'],
       title: scraped_data['jobTitle'],
       experiences: scraped_data['experiences'],
