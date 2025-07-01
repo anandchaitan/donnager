@@ -13,6 +13,7 @@ class LeadSerializer < ActiveModel::Serializer
              :company_name,
              :designation,
              :title,
+             :score_text,
              :experiences,
              :error_message,
              :post_1,
@@ -21,7 +22,8 @@ class LeadSerializer < ActiveModel::Serializer
              :post_4,
              :post_5,
              :campaign_id,
-             :is_csv
+             :is_csv,
+             :score
 
 
              has_many :personalization_messages, serializer: PersonalizationMessageSerializer
@@ -29,5 +31,14 @@ class LeadSerializer < ActiveModel::Serializer
   def is_csv
     object.campaign.is_csv
   end
+
+  def score_text
+    case object.score
+    when 60..Float::INFINITY then "High Score"
+    when 40...60             then "Medium Score"
+    else                         "Low Score"
+    end
+  end
+  
 
 end
