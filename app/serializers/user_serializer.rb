@@ -26,6 +26,6 @@ class UserSerializer < ActiveModel::Serializer
 
   def subscription_expiry_message
     active_subscription = object.active_subscription
-    return "Your subscription is currently inactive. To continue enjoying our services, please renew or start a new subscription." unless active_subscription
+    return "Your subscription is currently inactive. Please renew your subscription to continue using our services." unless active_subscription
   end
 end
