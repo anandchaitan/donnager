@@ -35,10 +35,10 @@ class CampaignLeadImportJob < ApplicationJob
           create_lead_from_linkedin(campaign, linkedin_url, row, mappings)
         rescue => e
           campaign.leads.create(
-            csv_full_name: mappings[0]["Full Name"],
-            csv_company_name: mappings[1]["Company Name"],
-            csv_email: mappings[2]["Email"],
-            csv_linkedin: linkedin_url,
+            csv_full_name: row[mappings[0]["Full Name"]],
+            csv_company_name: row[mappings[1]["Company Name"]],
+            csv_email: row[mappings[2]["Email"]],
+            csv_linkedin: row[mappings[3]["Personal LinkedIn"]],
             error_message: "Invalid LinkedIn URL for row #{row_number}. error: #{e.message}"
           )
         end
