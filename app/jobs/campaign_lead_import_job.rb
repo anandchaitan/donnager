@@ -20,7 +20,7 @@ class CampaignLeadImportJob < ApplicationJob
       mappings = mappings_param.is_a?(String) ? JSON.parse(mappings_param) : mappings_param
 
       linkedin_url_column = mappings[3]["Personal LinkedIn"]
-      
+
       start_time = Time.current
       progress_count = 0
       total_leads = CSV.read(file_path, headers: true).count { |row| row[linkedin_url_column].present? }
@@ -35,10 +35,11 @@ class CampaignLeadImportJob < ApplicationJob
           create_lead_from_linkedin(campaign, linkedin_url, row, mappings)
         rescue => e
           campaign.leads.create(
-            first_name: extract_field(row, ['first_name', 'firstname', 'FirstName', 'firstName']),
-            last_name: extract_field(row, ['last_name', 'lastname', 'LastName', 'lastName']),
-            linkedin_url: linkedin_url,
-            error_message: "Invalid LinkedIn URL for row #{row_number}"
+            csv_full_name: mappings[0]["Full Name"],
+            csv_company_name: mappings[1]["Company Name"],
+            csv_email: mappings[2]["Email"],
+            csv_linkedin: linkedin_url,
+            error_message: "Invalid LinkedIn URL for row #{row_number}. error: #{e.message}"
           )
         end
 
@@ -51,13 +52,6 @@ class CampaignLeadImportJob < ApplicationJob
     end
 
     campaign.update(status: :completed)
-  end
-
-  def extract_field(row, keys)
-    keys.each do |key|
-      return row[key] if row[key].present?
-    end
-    nil
   end
 
   def create_lead_from_linkedin(campaign, linkedin_url, row, mapping)

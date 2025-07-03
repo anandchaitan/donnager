@@ -4,10 +4,41 @@ class Api::V1::Admin::CustomersController < ApplicationController
   before_action :set_customer, only: [:show, :add_credits, :destroy, :update_discount]
 
   def index
-    @customers = User.order(created_at: :desc).page(params[:page]).per( params[:per_page] || 10 )
+    case params[:filter]
+    when 'free'
+      @customers = User.joins(subscriptions: :plan)
+                       .where(plans: { name: 'Free' }, subscriptions: { status: 'active' })
+                       .distinct
+                       .order(created_at: :desc)
+                       .page(params[:page])
+                       .per(params[:per_page] || 10)
+    when 'paid'
+      @customers = User.joins(subscriptions: :plan)
+                       .where.not(plans: { name: 'Free' })
+                       .where(subscriptions: { status: 'active' })
+                       .distinct
+                       .order(created_at: :desc)
+                       .page(params[:page])
+                       .per(params[:per_page] || 10)
+    when 'new'
+      @customers = User.where(created_at: 1.day.ago..Time.current)
+                       .order(created_at: :desc)
+                       .page(params[:page])
+                       .per(params[:per_page] || 10)
+    else
+      @customers = User.order(created_at: :desc)
+                       .page(params[:page])
+                       .per(params[:per_page] || 10)
+    end
     customers = ActiveModelSerializers::SerializableResource.new(@customers, each_serializer: CustomerSerializer)
     render json: {
       customers: customers,
+      counts: {
+        total_customers: User.count,
+        free_plan_customers: Subscription.joins(:plan).where("plans.name = ? AND subscriptions.status = ? ", 'Free', 'active').count,
+        paid_plan_customers: Subscription.joins(:plan).where("plans.name != ? AND subscriptions.status = ? ", 'Free', 'active').count,
+        new_customers: User.where(created_at: 1.days.ago..Time.current).count,
+      },
       meta: pagination_dict(@customers),
       status_code: 200
     }, status: :ok
