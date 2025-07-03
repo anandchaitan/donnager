@@ -108,7 +108,7 @@ class Api::V1::LeadsController < ApplicationController
     #column_mappings = campaign.csv_column_mappings.order(:id)
     #return render_error('No column mappings found for this campaign') if column_mappings.blank?
   
-    csv_headers = ['Full Name', 'Company Name', 'Email', 'Personal Linkedin']
+    csv_headers = ['Full Name', 'Company Name', 'Email', 'Personal Linkedin', 'Error Message']
 
     max_personalizations = leads.map { |lead| lead.personalization_messages.size }.max || 0
     personalization_headers = (1..max_personalizations).map { |i| "Personalization #{i}" }
@@ -189,7 +189,7 @@ class Api::V1::LeadsController < ApplicationController
       csv << headers + personalization_headers
   
       leads.each do |lead|
-        row = ['csv_full_name', 'csv_company_name', 'csv_email', 'csv_linkedin'].map { |m| safe_lead_field(lead, m) }
+        row = ['csv_full_name', 'csv_company_name', 'csv_email', 'csv_linkedin', 'error_message'].map { |m| safe_lead_field(lead, m) }
         personalizations = lead.personalization_messages.map(&:content)
         row += personalizations + Array.new(max_personalizations - personalizations.size, nil)
         csv << row
