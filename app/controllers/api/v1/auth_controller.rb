@@ -73,7 +73,7 @@ class Api::V1::AuthController < ApplicationController
     google_uid = payload['sub']
 
     user = User.find_or_create_by(email: email) do |u|
-      u.name = name
+      u.first_name = name
       u.google_uid = google_uid
       u.password = SecureRandom.hex(10) # if you require a password
     end
@@ -84,13 +84,9 @@ class Api::V1::AuthController < ApplicationController
 
     render json: {
       token: token,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name
-      },
+      user: ::UserSerializer.new(user),
       status_code: 200
-    }
+    }, status: :ok
   rescue => e
     render json: { error: "Google Login Failed: #{e.message}" }, status: :unauthorized
   end
@@ -109,9 +105,9 @@ class Api::V1::AuthController < ApplicationController
     microsoft_uid = payload["oid"]
 
     user = User.find_or_create_by(email: email) do |u|
-      u.name = name
+      u.first_name = name
       u.microsoft_uid = microsoft_uid
-      u.password = SecureRandom.hex(10) # In case password is required
+      u.password = SecureRandom.hex(10)
     end
 
     token = JsonWebToken.encode(user_id: user.id)
