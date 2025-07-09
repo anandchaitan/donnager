@@ -43,6 +43,8 @@ Rails.application.routes.draw do
       post 'sign_up', to: 'auth#sign_up'
       post 'sign_in', to: 'auth#sign_in'
       post 'google_login', to: 'auth#google_login'
+      post 'microsoft_login', to: 'auth#microsoft_login'
+      
       post 'resend_verification_email', to: 'auth#resend_verification_email'
       post '/verify_email', to: 'auth#verify_email'
       delete 'logout', to: 'auth#logout'
