@@ -23,10 +23,24 @@ class Api::V1::CampaignsController < ApplicationController
 
     sorted_leads = @campaign.leads.order("#{sort_column} #{sort_direction}").page(page).per(per_page)
  
+    filtered_leads = case params[:filter]
+    when 'high'
+      sorted_leads.with_score_above(60)
+    when 'medium'
+      sorted_leads.with_score_between(41, 60)
+    when 'low'
+      sorted_leads.with_score_below(40)
+    when 'error'
+      sorted_leads.where.not(error_message: nil)
+    when 'completed'
+      sorted_leads.where(error_message: nil)
+    else
+      sorted_leads
+    end
 
       render json: {
         campaign: CampaignSerializer.new(@campaign),
-        leads: ActiveModel::Serializer::CollectionSerializer.new(sorted_leads, serializer: LeadSerializer),
+        leads: ActiveModel::Serializer::CollectionSerializer.new(filtered_leads, serializer: LeadSerializer),
         leads_pagination: {
           current_page: sorted_leads.current_page,
           total_pages: sorted_leads.total_pages,
