@@ -1,4 +1,3 @@
-#pp/controllers/api/v1/auth_controller.rb
 class Api::V1::AuthController < ApplicationController
   require 'google-id-token'
   skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :resend_verification_email]
@@ -34,7 +33,7 @@ class Api::V1::AuthController < ApplicationController
     else
       render json: { error: 'Invalid email or password', status_code: 400 }, status: :bad_request
     end
-  end  
+  end
 
   def resend_verification_email
     @user = User.find_by(email: params[:email])
@@ -74,7 +73,7 @@ class Api::V1::AuthController < ApplicationController
     google_uid = payload['sub']
 
     user = User.find_or_create_by(email: email) do |u|
-      u.name = name
+      u.first_name = name
       u.google_uid = google_uid
       u.password = SecureRandom.hex(10) # if you require a password
     end
@@ -85,15 +84,43 @@ class Api::V1::AuthController < ApplicationController
 
     render json: {
       token: token,
-      user: {
-        id: user.id,
-        email: user.email,
-        name: user.name
-      },
+      user: ::UserSerializer.new(user),
       status_code: 200
-    }
+    }, status: :ok
   rescue => e
     render json: { error: "Google Login Failed: #{e.message}" }, status: :unauthorized
+  end
+
+  def microsoft_login
+    id_token = params[:id_token]
+
+    payload = validate_microsoft_id_token(id_token)
+
+    unless payload
+      return render json: { error: "Invalid Microsoft token", status_code: 401 }, status: :unauthorized
+    end
+
+    email = payload["preferred_username"] || payload["email"]
+    name = payload["name"]
+    microsoft_uid = payload["oid"]
+
+    user = User.find_or_create_by(email: email) do |u|
+      u.first_name = name
+      u.microsoft_uid = microsoft_uid
+      u.password = SecureRandom.hex(10)
+    end
+
+    token = JsonWebToken.encode(user_id: user.id)
+
+    render json: {
+      token: token,
+      user: ::UserSerializer.new(user),
+      status_code: 200
+    }, status: :ok
+  end
+
+  def failure
+    render json: { error: "Authentication failed" }, status: :unauthorized
   end
 
   private
@@ -101,4 +128,20 @@ class Api::V1::AuthController < ApplicationController
   def user_params
     params.permit(:email, :password, :password_confirmation, :email_verified, :first_name, :last_name)
   end
+
+  def validate_microsoft_id_token(id_token)
+    jwks_uri = URI("https://login.microsoftonline.com/common/discovery/v2.0/keys")
+    jwks_response = Net::HTTP.get(jwks_uri)
+    jwks_keys = JSON.parse(jwks_response)["keys"]
+
+    JWT.decode(id_token, nil, true,
+      algorithms: ["RS256"],
+      jwks: { keys: jwks_keys }
+    ).first
+  rescue JWT::DecodeError => e
+    Rails.logger.error "Microsoft token decode failed: #{e.message}"
+    nil
+  end
+
 end
+

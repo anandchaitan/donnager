@@ -30,6 +30,7 @@ gem "bootsnap", require: false
 # gem "rack-cors"
 
 group :development, :test do
+  gem 'rails-erd'
   gem 'pry'
   # See https://guides.rubyonrails.org/debugging_rails_applications.html#debugging-with-the-debug-gem
   gem "debug", platforms: %i[ mri windows ], require: "debug/prelude"
@@ -57,7 +58,9 @@ gem 'stripe'
 gem 'stripe_event'
 gem 'omniauth'
 gem 'omniauth-google-oauth2'
+gem 'omniauth-microsoft_graph'
 gem 'google-id-token'
 gem 'aws-sdk-s3'
 gem "sentry-ruby"
 gem "sentry-rails"
+
