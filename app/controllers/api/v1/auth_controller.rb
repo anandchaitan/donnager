@@ -1,6 +1,6 @@
 class Api::V1::AuthController < ApplicationController
   require 'google-id-token'
-  skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :resend_verification_email]
+  skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :resend_verification_email, :google]
   
   def sign_up
     @user = User.new(user_params)
@@ -62,61 +62,66 @@ class Api::V1::AuthController < ApplicationController
     end
   end
 
-  def google_login
-    validator = GoogleIDToken::Validator.new
+  def google
     id_token = params[:id_token]
+    aud = ENV['GOOGLE_CLIENT_ID'] # Should match the one used in frontend
 
-    payload = validator.check(id_token, ENV['GOOGLE_CLIENT_ID'])
+    validator = GoogleIDToken::Validator.new
 
-    email = payload['email']
-    name = payload['name']
-    google_uid = payload['sub']
+    begin
+      payload = validator.check(id_token, aud)
 
-    user = User.find_or_create_by(email: email) do |u|
-      u.first_name = name
-      u.google_uid = google_uid
-      u.password = SecureRandom.hex(10) # if you require a password
+      user = User.find_or_create_by!(email: payload['email']) do |u|
+        u.full_name = payload['name']
+        u.google_uid = payload['sub']
+        u.image_url = payload['picture']
+        u.password = SecureRandom.hex(10)
+      end
+      token = JsonWebToken.encode(user_id: user.id)
+      render json: { token: token, user: ::UserSerializer.new(user), status_code: 200 }, status: :ok
+    rescue GoogleIDToken::ValidationError => e
+      render json: { success: false, error: "Invalid ID token: #{e.message}", status_code: 400 }, status: :unauthorized
     end
-    
-    UserMailer.welcome_email(user).deliver_later if user.created_at == user.updated_at
-
-    token = JsonWebToken.encode(user_id: user.id)
-
-    render json: {
-      token: token,
-      user: ::UserSerializer.new(user),
-      status_code: 200
-    }, status: :ok
-  rescue => e
-    render json: { error: "Google Login Failed: #{e.message}" }, status: :unauthorized
   end
 
-  def microsoft_login
+  def microsoft
     id_token = params[:id_token]
+    jwks_uri = URI("https://login.microsoftonline.com/common/discovery/v2.0/keys")
 
-    payload = validate_microsoft_id_token(id_token)
+    # Step 1: Get Microsoft's public keys
+    response = Net::HTTP.get(jwks_uri)
+    keys = JSON.parse(response)["keys"]
 
-    unless payload
-      return render json: { error: "Invalid Microsoft token", status_code: 401 }, status: :unauthorized
+    # Step 2: Decode token header to get kid
+    header = JWT.decode(id_token, nil, false).last
+    key_data = keys.find { |k| k["kid"] == header["kid"] }
+
+    if key_data.nil?
+      return render json: { error: "Invalid token: key not found" }, status: :unauthorized
     end
 
-    email = payload["preferred_username"] || payload["email"]
-    name = payload["name"]
-    microsoft_uid = payload["oid"]
+    # Step 3: Build public key
+    public_key = OpenSSL::X509::Certificate.new(Base64.decode64(key_data["x5c"].first)).public_key
 
-    user = User.find_or_create_by(email: email) do |u|
-      u.first_name = name
-      u.microsoft_uid = microsoft_uid
-      u.password = SecureRandom.hex(10)
+    # Step 4: Verify and decode token
+    payload, = JWT.decode(id_token, public_key, true, {
+      algorithm: "RS256",
+      iss: "https://login.microsoftonline.com/common/v2.0",
+      verify_iss: false,
+      aud: ENV['MICROSOFT_CLIENT_ID'], # Must match your Azure app client ID
+      verify_aud: true
+    })
+
+    user = User.find_or_create_by!(email: payload['email']) do |u|
+      u.full_name = payload['name'] || payload['preferred_username']
+      u.microsoft_uid = payload['oid'] || payload['sub']
     end
 
+    # Optional: Return JWT or session token
     token = JsonWebToken.encode(user_id: user.id)
-
-    render json: {
-      token: token,
-      user: ::UserSerializer.new(user),
-      status_code: 200
-    }, status: :ok
+    render json: { token: token, user: ::UserSerializer.new(user), status_code: 200 }, status: :ok
+  rescue JWT::DecodeError => e
+    render json: { error: "Invalid token: #{e.message}" }, status: :unauthorized
   end
 
   def failure
