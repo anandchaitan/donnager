@@ -42,9 +42,6 @@ Rails.application.routes.draw do
       end
       post 'sign_up', to: 'auth#sign_up'
       post 'sign_in', to: 'auth#sign_in'
-      post 'google_login', to: 'auth#google_login'
-      post 'microsoft_login', to: 'auth#microsoft_login'
-      
       post 'resend_verification_email', to: 'auth#resend_verification_email'
       post '/verify_email', to: 'auth#verify_email'
       delete 'logout', to: 'auth#logout'
@@ -95,7 +92,8 @@ Rails.application.routes.draw do
       resources :billing_details, only: [:create, :show]
       get "credits_graph",to: 'subscriptions#credits_graph'
       post '/webhooks/stripe', to: 'webhooks#stripe'
-
+      post 'auth/google', to: 'auth#google'
+      post 'auth/microsoft', to: 'auth#microsoft'
     end
   end
 end
