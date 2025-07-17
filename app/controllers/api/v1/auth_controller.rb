@@ -1,6 +1,6 @@
 class Api::V1::AuthController < ApplicationController
   require 'google-id-token'
-  skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :resend_verification_email, :google]
+  skip_before_action :authorize_request, only: [:sign_up, :verify_email, :sign_in, :resend_verification_email, :google, :microsoft]
   
   def sign_up
     @user = User.new(user_params)
