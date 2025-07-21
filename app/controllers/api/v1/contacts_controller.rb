@@ -1,7 +1,6 @@
 module Api
   module V1
     class ContactsController < ApplicationController
-      skip_before_action :verify_authenticity_token # For API-only, or use protect_from_forgery properly for CSRF.
       skip_before_action :authorize_request
 
       def create
