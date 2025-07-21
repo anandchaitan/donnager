@@ -94,6 +94,7 @@ Rails.application.routes.draw do
       post '/webhooks/stripe', to: 'webhooks#stripe'
       post 'auth/google', to: 'auth#google'
       post 'auth/microsoft', to: 'auth#microsoft'
+      resources :contacts, only: [:create]
     end
   end
 end
