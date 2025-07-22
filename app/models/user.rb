@@ -6,6 +6,8 @@ class User < ApplicationRecord
   validate :image_size_validation
 
   before_create :generate_verification_token
+  before_save :downcase_email
+
 
   has_one :company, dependent: :destroy
   has_many :campaigns, dependent: :destroy
@@ -30,6 +32,10 @@ class User < ApplicationRecord
 
   def generate_verification_token
     self.verification_token = SecureRandom.hex(10) if verification_token.blank?
+  end
+
+  def downcase_email
+    self.email = email.downcase if email.present?
   end
 
   def image_size_validation
