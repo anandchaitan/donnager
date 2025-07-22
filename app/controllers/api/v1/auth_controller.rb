@@ -115,6 +115,7 @@ class Api::V1::AuthController < ApplicationController
     user = User.find_or_create_by!(email: payload['email']) do |u|
       u.full_name = payload['name'] || payload['preferred_username']
       u.microsoft_uid = payload['oid'] || payload['sub']
+      u.password = SecureRandom.hex(10)
     end
 
     # Optional: Return JWT or session token
