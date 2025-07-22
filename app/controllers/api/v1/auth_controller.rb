@@ -71,7 +71,7 @@ class Api::V1::AuthController < ApplicationController
     begin
       payload = validator.check(id_token, aud)
 
-      user = User.find_by(email: payload['email'])
+      user = User.find_by(email: payload['email'].to_s.downcase)
 
       if user
         # Attach Google UID if not already present
@@ -128,7 +128,7 @@ class Api::V1::AuthController < ApplicationController
     })
 
     # Find existing user by email
-    user = User.find_by(email: payload['email'])
+    user = User.find_by(email: payload['email'].to_s.downcase)
 
     if user
       # Update Microsoft UID if not present
