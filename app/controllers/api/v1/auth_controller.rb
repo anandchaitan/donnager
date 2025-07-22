@@ -64,19 +64,34 @@ class Api::V1::AuthController < ApplicationController
 
   def google
     id_token = params[:id_token]
-    aud = ENV['GOOGLE_CLIENT_ID'] # Should match the one used in frontend
+    aud = ENV['GOOGLE_CLIENT_ID']
 
     validator = GoogleIDToken::Validator.new
 
     begin
       payload = validator.check(id_token, aud)
 
-      user = User.find_or_create_by!(email: payload['email']) do |u|
-        u.full_name = payload['name']
-        u.google_uid = payload['sub']
-        u.image_url = payload['picture']
-        u.password = SecureRandom.hex(10)
+      user = User.find_by(email: payload['email'])
+
+      if user
+        # Attach Google UID if not already present
+        if user.google_uid.blank?
+          user.update!(
+            google_uid: payload['sub'],
+            image_url: payload['picture']
+          )
+        end
+      else
+        # Create a new user if this email doesn't exist
+        user = User.create!(
+          email: payload['email'],
+          full_name: payload['name'],
+          google_uid: payload['sub'],
+          image_url: payload['picture'],
+          password: SecureRandom.hex(10)
+        )
       end
+
       token = JsonWebToken.encode(user_id: user.id)
       render json: { token: token, user: ::UserSerializer.new(user), status_code: 200 }, status: :ok
     rescue GoogleIDToken::ValidationError => e
@@ -112,10 +127,24 @@ class Api::V1::AuthController < ApplicationController
       verify_aud: true
     })
 
-    user = User.find_or_create_by!(email: payload['email']) do |u|
-      u.full_name = payload['name'] || payload['preferred_username']
-      u.microsoft_uid = payload['oid'] || payload['sub']
-      u.password = SecureRandom.hex(10)
+    # Find existing user by email
+    user = User.find_by(email: payload['email'])
+
+    if user
+      # Update Microsoft UID if not present
+      if user.microsoft_uid.blank?
+        user.update!(
+          microsoft_uid: payload['oid'] || payload['sub']
+        )
+      end
+    else
+      # Create user only if not exists
+      user = User.create!(
+        email: payload['email'],
+        full_name: payload['name'] || payload['preferred_username'],
+        microsoft_uid: payload['oid'] || payload['sub'],
+        password: SecureRandom.hex(10)
+      )
     end
 
     # Optional: Return JWT or session token
