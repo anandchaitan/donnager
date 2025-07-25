@@ -9,6 +9,8 @@ class OpenaiPersonalizationService
     skills
     educations
     recommendations
+    title
+    designation
   ].freeze
 
   def initialize(lead)
@@ -35,23 +37,23 @@ class OpenaiPersonalizationService
       profile_data = profile_data.merge(field => next_input[:content])
       profile_data[:has_posts] = [:post_1, :post_2, :post_3, :post_4, :post_5].include?(field)
 
-      # puts <<~LOG
+      puts <<~LOG
 
-      #   ================== OpenAI Personalization Debug ==================
+        ================== OpenAI Personalization Debug ==================
 
-      #   🔢 HIT COUNT         : #{hit_count}
-      #   🏷️  INPUT FIELD       : #{next_input[:field]}
-      #   📝 INPUT CONTENT     : #{next_input[:content]}
+        🔢 HIT COUNT         : #{hit_count}
+        🏷️  INPUT FIELD       : #{next_input[:field]}
+        📝 INPUT CONTENT     : #{next_input[:content]}
 
-      #   🧠 PROFILE DATA:
-      #   #{JSON.pretty_generate(profile_data)}
+        🧠 PROFILE DATA:
+        #{JSON.pretty_generate(profile_data)}
 
-      #   💬 PROMPT:
-      #   #{prompt}
+        💬 PROMPT:
+        #{prompt}
 
-      #   ================================================================
+        ================================================================
 
-      # LOG
+      LOG
 
       response = @client.chat(
         parameters: {
@@ -66,7 +68,7 @@ class OpenaiPersonalizationService
         }
       )
       @lead.update!(openai_hits_count: hit_count)
-      # puts "GPT Response:\n#{response.dig("choices", 0, "message", "content")}"
+      puts "GPT Response:\n#{response.dig("choices", 0, "message", "content")}"
       response.dig("choices", 0, "message", "content")&.strip
     else
       @lead.update!(openai_hits_count: 0)
