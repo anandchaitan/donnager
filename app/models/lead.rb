@@ -9,12 +9,6 @@ class Lead < ApplicationRecord
   scope :with_score_above,   ->(min)      { where("score > ?", min) }
   scope :with_score_below,   ->(max)      { where("score < ?", max) }
 
-
-  def lead_has_posts?
-    [post_1, post_2, post_3, post_4, post_5].all?(&:present?)
-  end
-
-
   private
   
   def calculate_score

@@ -32,8 +32,27 @@ class OpenaiPersonalizationService
     if next_input
       profile_data = @lead.attributes.symbolize_keys.except(*FIELD_SEQUENCE)
       field = next_input[:field]
-      profile_data[field] = next_input[:content]
-      profile_data[:has_posts] = @lead.lead_has_posts?
+      profile_data = profile_data.merge(field => next_input[:content])
+      profile_data[:has_posts] = [:post_1, :post_2, :post_3, :post_4, :post_5].include?(field)
+
+      # puts <<~LOG
+
+      #   ================== OpenAI Personalization Debug ==================
+
+      #   🔢 HIT COUNT         : #{hit_count}
+      #   🏷️  INPUT FIELD       : #{next_input[:field]}
+      #   📝 INPUT CONTENT     : #{next_input[:content]}
+
+      #   🧠 PROFILE DATA:
+      #   #{JSON.pretty_generate(profile_data)}
+
+      #   💬 PROMPT:
+      #   #{prompt}
+
+      #   ================================================================
+
+      # LOG
+
       response = @client.chat(
         parameters: {
           model: "gpt-4o",
@@ -42,12 +61,12 @@ class OpenaiPersonalizationService
           max_tokens: 500,
           messages: [
             { role: "system", content: "You are a helpful assistant." },
-            { role: "user", content: prompt },
-            { role: "user", content: profile_data.to_json }
+            { role: "user",  content: "#{prompt}\n\n🧠 PROFILE DATA:\n#{profile_data.to_json}" }
           ]
         }
       )
       @lead.update!(openai_hits_count: hit_count)
+      # puts "GPT Response:\n#{response.dig("choices", 0, "message", "content")}"
       response.dig("choices", 0, "message", "content")&.strip
     else
       @lead.update!(openai_hits_count: 0)
