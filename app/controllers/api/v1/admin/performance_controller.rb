@@ -2,32 +2,31 @@ class Api::V1::Admin::PerformanceController < ApplicationController
     before_action :authorize_request
     before_action :authorize_admin!
   
-    def personalization_performance_graph
+		def personalization_performance_graph
 			range_type = params[:range] || 'week'
 			today = Date.today
 		
 			case range_type
 			when 'week'
-				start_date = today.beginning_of_month
-				end_date = today.end_of_month
-				categories = ['WEEK-1', 'WEEK-2', 'WEEK-3', 'WEEK-4']
-				leads_grouped = group_leads_by_week(start_date, end_date)
+				start_date = today.beginning_of_week(:sunday)
+				end_date = today.end_of_week(:saturday)
+				categories = (0..6).map { |i| (start_date + i.days).strftime('%A') } # ["Sunday", ..., "Saturday"]
+				leads_grouped = group_leads_by_day(start_date, end_date)
 		
 			when 'month'
 				start_date = today.beginning_of_month
 				end_date = today.end_of_month
-				days_in_month = (start_date..end_date).to_a
-				categories = days_in_month.map { |d| "Day #{d.day}" }
-				leads_grouped = group_leads_by_day(days_in_month)
+				categories = build_week_labels_for_month(start_date, end_date)        # ["WEEK-1", "WEEK-2", ...]
+				leads_grouped = group_leads_by_week(start_date, end_date)
 		
 			when 'year'
 				start_date = today.beginning_of_year
 				end_date = today.end_of_year
-				categories = Date::ABBR_MONTHNAMES.compact # ["Jan", "Feb", ..., "Dec"]
+				categories = Date::ABBR_MONTHNAMES.compact                            # ["Jan", ..., "Dec"]
 				leads_grouped = group_leads_by_month(start_date, end_date)
 		
 			else
-				return render json: { error: "Invalid range. Use weekly, monthly, yearly." }, status: :unprocessable_entity
+				return render json: { error: "Invalid range. Use week, month, or year." }, status: :unprocessable_entity
 			end
 		
 			successful = []
@@ -54,6 +53,7 @@ class Api::V1::Admin::PerformanceController < ApplicationController
 				status_code: 200
 			}
 		end
+		
 
     def score_breakdown_graph
 			today = Date.today
@@ -158,29 +158,44 @@ class Api::V1::Admin::PerformanceController < ApplicationController
 			result
 		end
 			
-		def group_leads_by_week(start_date, end_date)
-			weeks = Array.new(4) { [] }
-			Lead.where(created_at: start_date..end_date).find_each do |lead|
-				week_index = ((lead.created_at.day - 1) / 7).clamp(0, 3)
-				weeks[week_index] << lead
+		def group_leads_by_day(start_date, end_date)
+			range = start_date.beginning_of_day..end_date.end_of_day
+			leads = Lead.where(created_at: range).to_a
+		
+			(start_date..end_date).map do |day|
+				day_range = day.beginning_of_day..day.end_of_day
+				leads.select { |l| l.created_at >= day_range.begin && l.created_at <= day_range.end }
 			end
+		end
+		
+			
+		def group_leads_by_week(start_date, end_date)
+			leads = Lead.where(created_at: start_date.beginning_of_day..end_date.end_of_day).to_a
+			weeks = []
+		
+			current = start_date.beginning_of_week(:sunday)
+			while current <= end_date
+				week_range = current.beginning_of_day..(current + 6.days).end_of_day
+				weeks << leads.select { |l| l.created_at >= week_range.begin && l.created_at <= week_range.end }
+				current += 1.week
+			end
+		
 			weeks
 		end
-			
-		def group_leads_by_day(days)
-			days.map do |day|
-				Lead.where(created_at: day.beginning_of_day..day.end_of_day).to_a
-			end
-		end
+		
 			
 		def group_leads_by_month(start_date, end_date)
-			months = Array.new(12) { [] }
-			Lead.where(created_at: start_date..end_date).find_each do |lead|
-				month_index = lead.created_at.month - 1
-				months[month_index] << lead
+			leads = Lead.where(created_at: start_date.beginning_of_day..end_date.end_of_day).to_a
+			(1..12).map do |month|
+				month_start = Date.new(start_date.year, month, 1)
+				month_end = month_start.end_of_month
+				range = month_start.beginning_of_day..month_end.end_of_day
+		
+				leads.select { |l| l.created_at >= range.begin && l.created_at <= range.end }
 			end
-			months
 		end
+		
+		
 				
 	end
   
