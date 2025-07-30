@@ -96,66 +96,84 @@ class Api::V1::Admin::PerformanceController < ApplicationController
 		
 			case range
 			when "week"
-				data = weekly_user_activity
+				data = daily_user_activity
 			when "month"
-				data = monthly_user_activity
+				data = weekly_user_activity
 			when "year"
-				data = yearly_user_activity
+				data = monthly_user_activity
 			else
-				render json: { error: "Invalid range" }, status: :unprocessable_entity and return
+				return render json: { error: "Invalid range" }, status: :unprocessable_entity
 			end
 		
-			render json: data
+			render json: {
+				categories: data.map { |item| item[:label] },
+				series: [
+					{
+						name: "Active Users",
+						data: data.map { |item| item[:count] }
+					}
+				],
+				status_code: 200
+			}
 		end
 		
+		
 		private
+
+		def daily_user_activity
+			start_of_week = Date.today.beginning_of_week(:sunday)
+			(0..6).map do |i|
+				day = start_of_week + i.days
+				count = User.where(last_activity_at: day.beginning_of_day..day.end_of_day).count
 		
-		def weekly_user_activity
-			now = Time.zone.now.beginning_of_week
-			buckets = (0..3).map { |i| now + i.weeks }
-		
-			result = buckets.each_with_index.map do |start_time, idx|
-				end_time = start_time + 1.week
-				count = User.where(last_activity_at: start_time...end_time).count
 				{
-				label: "WEEK-#{idx + 1}",
-				count: count
+					label: day.strftime('%A'), # "Sunday", "Monday", etc.
+					count: count
 				}
 			end
+		end
+				
+		def weekly_user_activity
+			today = Date.today
+			start_of_month = today.beginning_of_month
+			end_of_month = today.end_of_month
 		
-			result
+			weeks = []
+			current = start_of_month.beginning_of_week(:sunday)
+			index = 1
+		
+			while current <= end_of_month
+				week_start = current
+				week_end = [current.end_of_week(:saturday), end_of_month].min
+		
+				count = User.where(last_activity_at: week_start.beginning_of_day..week_end.end_of_day).count
+		
+				weeks << {
+					label: "WEEK-#{index}",
+					count: count
+				}
+		
+				index += 1
+				current += 1.week
+			end
+		
+			weeks
 		end
 		
 		def monthly_user_activity
-			now = Time.zone.now.beginning_of_month
-			buckets = (0..11).map { |i| now - i.months }
+			year = Date.today.year
 		
-			result = buckets.reverse.each_with_index.map do |start_time, idx|
-				end_time = start_time + 1.month
-				count = User.where(last_activity_at: start_time...end_time).count
+			(1..12).map do |month|
+				start_date = Date.new(year, month, 1)
+				end_date = start_date.end_of_month
+		
+				count = User.where(last_activity_at: start_date.beginning_of_day..end_date.end_of_day).count
+		
 				{
-				label: start_time.strftime("%b %Y"),
-				count: count
+					label: start_date.strftime('%b'), # "Jan", "Feb", etc.
+					count: count
 				}
 			end
-		
-			result
-		end
-		
-		def yearly_user_activity
-			now = Time.zone.now.beginning_of_year
-			buckets = (0..4).map { |i| now - i.years }
-		
-			result = buckets.reverse.each_with_index.map do |start_time, idx|
-				end_time = start_time + 1.year
-				count = User.where(last_activity_at: start_time...end_time).count
-				{
-				label: start_time.year.to_s,
-				count: count
-				}
-			end
-		
-			result
 		end
 			
 		def group_leads_by_day(start_date, end_date)
