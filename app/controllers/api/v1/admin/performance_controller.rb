@@ -7,20 +7,20 @@ class Api::V1::Admin::PerformanceController < ApplicationController
 			today = Date.today
 		
 			case range_type
-			when 'weekly'
+			when 'week'
 				start_date = today.beginning_of_month
 				end_date = today.end_of_month
 				categories = ['WEEK-1', 'WEEK-2', 'WEEK-3', 'WEEK-4']
 				leads_grouped = group_leads_by_week(start_date, end_date)
 		
-			when 'monthly'
+			when 'month'
 				start_date = today.beginning_of_month
 				end_date = today.end_of_month
 				days_in_month = (start_date..end_date).to_a
 				categories = days_in_month.map { |d| "Day #{d.day}" }
 				leads_grouped = group_leads_by_day(days_in_month)
 		
-			when 'yearly'
+			when 'year'
 				start_date = today.beginning_of_year
 				end_date = today.end_of_year
 				categories = Date::ABBR_MONTHNAMES.compact # ["Jan", "Feb", ..., "Dec"]
@@ -95,11 +95,11 @@ class Api::V1::Admin::PerformanceController < ApplicationController
 			range = params[:range] || "weekly"
 		
 			case range
-			when "weekly"
+			when "week"
 				data = weekly_user_activity
-			when "monthly"
+			when "month"
 				data = monthly_user_activity
-			when "yearly"
+			when "year"
 				data = yearly_user_activity
 			else
 				render json: { error: "Invalid range" }, status: :unprocessable_entity and return
