@@ -25,6 +25,15 @@ Rails.application.routes.draw do
             get :revenue_by_region_graph
           end
         end
+
+        resources :performance, only: [:index] do
+          collection do
+            get :personalization_performance_graph
+            get :score_breakdown_graph
+            get :user_activity_graph
+          end
+        end
+
         resource :personalization_instructions, only: [:show, :update]
         resources :tickets, only: [:index, :show, :create, :update] do
           member do
