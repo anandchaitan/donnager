@@ -3,7 +3,7 @@ class Api::V1::Admin::PerformanceController < ApplicationController
     before_action :authorize_admin!
   
     def personalization_performance_graph
-			range_type = params[:range] || 'weekly'
+			range_type = params[:range] || 'week'
 			today = Date.today
 		
 			case range_type
@@ -92,7 +92,7 @@ class Api::V1::Admin::PerformanceController < ApplicationController
     end
 
 		def user_activity_graph
-			range = params[:range] || "weekly"
+			range = params[:range] || "week"
 		
 			case range
 			when "week"
