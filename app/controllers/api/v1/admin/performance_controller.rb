@@ -54,7 +54,6 @@ class Api::V1::Admin::PerformanceController < ApplicationController
 			}
 		end
 		
-
     def score_breakdown_graph
 			today = Date.today
 
@@ -119,6 +118,21 @@ class Api::V1::Admin::PerformanceController < ApplicationController
 		
 		
 		private
+
+		def build_week_labels_for_month(start_date, end_date)
+			current = start_date.beginning_of_week(:sunday)
+			weeks = []
+			index = 1
+		
+			while current <= end_date
+				weeks << "WEEK-#{index}"
+				current += 1.week
+				index += 1
+			end
+		
+			weeks
+		end
+				
 
 		def daily_user_activity
 			start_of_week = Date.today.beginning_of_week(:sunday)
