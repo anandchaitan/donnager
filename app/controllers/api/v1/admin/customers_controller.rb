@@ -81,6 +81,42 @@ class Api::V1::Admin::CustomersController < ApplicationController
     end
   end
 
+  def breakup_graph
+    today = Date.today
+  
+    # Determine the range and label based on the param
+    range, label = case params[:range]
+    when 'week'
+      [today.beginning_of_week(:sunday)..today.end_of_week(:saturday), "WEEK OF #{today.strftime('%B %d, %Y').upcase}"]
+    when 'month'
+      [today.beginning_of_month..today.end_of_month, today.strftime('%B - %Y').upcase]
+    when 'year'
+      [today.beginning_of_year..today.end_of_year, today.strftime('%Y')]
+    else
+      return render json: { error: 'Invalid or missing range. Use week, month, or year.' }, status: :unprocessable_entity
+    end
+  
+    # Fetch users in the given date range
+    companies = Company.where(created_at: range)
+  
+    # Title-based breakdown
+    cofounder_count = companies.where("LOWER(title) = ?", 'cofounder').count
+    founder_count   = companies.where("LOWER(title) = ?", 'founder').count
+    others_count    = companies.where.not("LOWER(title) IN (?)", ['cofounder', 'founder']).count
+    total           = companies.count
+  
+    render json: {
+      data: {
+        label: label,
+        total_companies: total,
+        cofounder: cofounder_count,
+        founder: founder_count,
+        others: others_count
+      },
+      status_code: 200
+    }
+  end
+  
   private
 
   def set_customer

@@ -88,6 +88,7 @@ class Api::V1::CompaniesController < ApplicationController
       :personalization_count,
       :industry_id,
       :personalization_tone_id,
+      :title,
       :linkedin_url,
       custom_tone_ids: [],
       personalization_limits_attributes: [:id, :message_type, :_destroy],
