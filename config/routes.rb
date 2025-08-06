@@ -47,6 +47,7 @@ Rails.application.routes.draw do
         resources :customers, only: [:index, :show, :destroy] do
           post 'add_credits', on: :member
           patch "update_discount", on: :member
+          get :breakup_graph, on: :collection
         end
       end
       post 'sign_up', to: 'auth#sign_up'
