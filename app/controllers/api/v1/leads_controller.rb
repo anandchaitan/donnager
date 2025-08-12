@@ -156,6 +156,18 @@ class Api::V1::LeadsController < ApplicationController
   
     render json: { headers: headers, status_code: 200 }, status: :ok
   end
+
+  def apollo_search
+    service = ApolloService.new
+    response = service.search_leads(params[:q_keywords])
+
+    if response.success?
+      @leads = response["people"]
+      render json: { leads: @leads, status_code: 200 }, status: :ok
+    else
+      render json: { error: "Apollo API error" }, status: :bad_request
+    end
+  end  
   
   private
 

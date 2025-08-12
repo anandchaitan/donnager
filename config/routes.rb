@@ -76,6 +76,7 @@ Rails.application.routes.draw do
           post :create_bulk_lead
           post :export
           get :lead_headers
+          get :apollo_search
         end
         member do
           get :personalization_messages
@@ -105,6 +106,7 @@ Rails.application.routes.draw do
       post 'auth/google', to: 'auth#google'
       post 'auth/microsoft', to: 'auth#microsoft'
       resources :contacts, only: [:create]
+      resources :saved_searches, only: [:index, :create, :show, :destroy]
     end
   end
 end

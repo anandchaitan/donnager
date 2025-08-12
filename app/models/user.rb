@@ -11,7 +11,7 @@ class User < ApplicationRecord
 
   has_one :company, dependent: :destroy
   has_many :campaigns, dependent: :destroy
-  
+  has_many :saved_searches, dependent: :destroy
   has_many :user_personalized_messages
   has_many :personalization_messages, through: :user_personalized_messages
   has_many :subscriptions, dependent: :destroy
