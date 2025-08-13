@@ -159,11 +159,13 @@ class Api::V1::LeadsController < ApplicationController
 
   def apollo_search
     service = ApolloService.new
-    response = service.search_leads(params[:q_keywords])
+    response = service.search_leads(params)
 
     if response.success?
       @leads = response["people"]
-      render json: { leads: @leads, status_code: 200 }, status: :ok
+      @total_pages = response["pagination"] && response["pagination"]["total_pages"]
+      @current_page = response["pagination"] && response["pagination"]["page"]
+      render json: { leads: @leads, status_code: 200, pagination: { total_pages: @total_pages, current_page: @current_page } }, status: :ok
     else
       render json: { error: "Apollo API error" }, status: :bad_request
     end

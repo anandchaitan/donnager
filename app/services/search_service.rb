@@ -5,10 +5,16 @@ class SearchService
 	end
 
 	def run
-		people = Person.all
-		people = people.where(location: @filters[:location]) if @filters[:location].present?
-		people = people.where(job_title: @filters[:job_title]) if @filters[:job_title].present?
-		people
+		puts "Running search with filters: #{@filters}"
+		ApolloService.new.search_leads(
+			@filters[:q_keywords],
+			@filters[:q_person_name],
+			@filters[:person_titles],
+			@filters[:person_not_titles],
+			@filters[:organization_ids],
+			@filters[:person_locations],
+			@filters[:person_not_locations]
+		)
 	end
 
 end
