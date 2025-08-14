@@ -2,7 +2,7 @@ class CustomerSerializer < ActiveModel::Serializer
   attributes :id, :full_name, :email, :plan_type, :company_name, :last_activity, :created_at
 
   def full_name
-    [object.first_name, object.last_name].compact.join(' ').strip
+    object.full_name.presence || [object.first_name, object.last_name].compact.join(' ').strip
   end
 
   def company_name
