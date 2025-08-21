@@ -1,5 +1,5 @@
 class CompanySerializer < ActiveModel::Serializer
-  attributes :id, :name, :website, :location, :personalization_count, :key_problem
+  attributes :id, :name, :website, :location, :personalization_count, :key_problem,:linkedin_url
 
   has_many :industry, serializer: IndustrySerializer
   has_many :personalization_tone, serializer: PersonalizationToneSerializer
