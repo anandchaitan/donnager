@@ -9,8 +9,6 @@ class Lead < ApplicationRecord
   scope :with_score_above,   ->(min)      { where("score > ?", min) }
   scope :with_score_below,   ->(max)      { where("score < ?", max) }
 
-
-
   private
   
   def calculate_score

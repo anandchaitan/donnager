@@ -42,10 +42,12 @@ class Api::V1::CampaignsController < ApplicationController
         campaign: CampaignSerializer.new(@campaign),
         leads: ActiveModel::Serializer::CollectionSerializer.new(filtered_leads, serializer: LeadSerializer),
         leads_pagination: {
-          current_page: sorted_leads.current_page,
-          total_pages: sorted_leads.total_pages,
-          total_count: sorted_leads.total_count
-        },        
+          current_page: filtered_leads.current_page,
+          total_pages: filtered_leads.total_pages,
+          total_count: filtered_leads.total_count,
+          total_leads: @campaign.total_leads,
+          processed_leads: @campaign.processed_leads,
+        },
         status_code: 200
       }, status: :ok
     else

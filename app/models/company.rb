@@ -1,11 +1,11 @@
 class Company < ApplicationRecord
-  validates :name, :website, :location,presence: true
-  validates :personalization_count, presence: true, numericality: { only_integer: true, greater_than: 0, less_than: 7 }
+  validates :name,:location,presence: true
+  # validates :personalization_count, presence: true, numericality: { only_integer: true, greater_than: 0, less_than: 7 }
 
   belongs_to :user
   belongs_to :industry
 
-  belongs_to :personalization_tone
+  belongs_to :personalization_tone, optional: true
   
   has_many :companies_custom_tones, dependent: :destroy
   has_many :custom_tones, through: :companies_custom_tones
