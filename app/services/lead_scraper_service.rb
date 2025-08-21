@@ -6,27 +6,49 @@ class LeadScraperService
   PROFILE_ACTOR_ID = "dev_fusion~linkedin-profile-scraper"
   POSTS_ACTOR_ID = "apimaestro~linkedin-profile-posts"
 
-  def initialize(linkedin_url)
-    @linkedin_url = linkedin_url
+  def normalize_url(url)
+    return nil if url.nil?
+    url.strip!
+    url = url.gsub(/^http:/, "https:") # force HTTPS
+    url = url.split('?').first        # remove tracking params
+    url
   end
+
+  def initialize(linkedin_url)
+    @linkedin_url = normalize_url(linkedin_url)
+  end
+
 
   # Orchestration method
   def scrape
-    profile_run_id = trigger_actor_run(PROFILE_ACTOR_ID)
-    profile_data = check_run_and_get_dataset(profile_run_id)
-    posts_run_id = trigger_actor_run(POSTS_ACTOR_ID)
-    posts_data = check_run_and_get_dataset(posts_run_id)
-    merged = merge_data(profile_data, posts_data)
-    merged
+    begin
+      profile_run_id = trigger_actor_run(PROFILE_ACTOR_ID)
+      profile_data = check_run_and_get_dataset(profile_run_id)
+      posts_run_id = trigger_actor_run(POSTS_ACTOR_ID)
+      posts_data = check_run_and_get_dataset(posts_run_id)
+      merged = merge_data(profile_data, posts_data)
+      merged
+    rescue => e
+      if e.message.include?("empty dataset") || e.message.include?("Apify returned empty dataset")
+        raise "LinkedIn profile not accessible (private / suspended / invalid URL)."
+      elsif e.message.include?("Actor run failed")
+        raise "Apify actor failed (rate limited or internal error)."
+      else
+        raise "Unexpected LinkedIn scraping error: #{e.message}"
+      end
+    end
   end
 
   def merge_data(profile, posts)
+    return {} if profile.nil? || profile.empty?
+
     posts_hash = {}
-    posts.first(5).each_with_index do |post, idx|
+    posts&.first(5)&.each_with_index do |post, idx|
       posts_hash["Post #{idx + 1}".to_sym] = post["text"] || ""
     end
+
     profile[0].merge(posts_hash)
-  end  
+  end
 
   # Step 1: Trigger the actor run using POST
   def trigger_actor_run(actor_id)
@@ -85,7 +107,6 @@ class LeadScraperService
     raise "Unexpected error while scraping LinkedIn: #{e.message}"
   end
 
-  # Step 3: Fetch the dataset results
   def fetch_dataset(dataset_id)
     response = HTTParty.get(
       "#{BASE_URL}/datasets/#{dataset_id}/items?token=#{API_TOKEN}",
@@ -94,7 +115,9 @@ class LeadScraperService
 
     if response.code == 200
       dataset = JSON.parse(response.body)
-      puts "Fetched dataset: #{dataset}"
+      if dataset.empty?
+        raise "Apify returned empty dataset (profile might be private or invalid)."
+      end
       dataset
     else
       raise "Error fetching dataset: #{response.body}"

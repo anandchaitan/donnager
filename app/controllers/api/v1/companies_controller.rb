@@ -3,9 +3,13 @@ class Api::V1::CompaniesController < ApplicationController
   before_action :authorize_request
 
   def create
-    company = Company.new(company_params)
-    company.user = @current_user
-  
+    first_name = company_params[:first_name]
+    last_name  = company_params[:last_name]
+     if first_name.present? || last_name.present?
+       @current_user.update(first_name: first_name,last_name: last_name)
+     end
+      company = Company.new(company_params)
+      company.user = @current_user
     assign_industry_to_company(company)
   
     if company.save
