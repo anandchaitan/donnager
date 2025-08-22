@@ -4,7 +4,9 @@ class CampaignLeadImportJob < ApplicationJob
   queue_as :default
 
   def perform(campaign_id, linkedin_url, file_path, mappings_param)
-    campaign = Campaign.find(campaign_id)
+    campaign = Campaign.find_by(id: campaign_id)
+    return unless campaign
+    campaign.update(started_at: Time.current, processed_leads: 0, total_leads: 0)
 
     if linkedin_url.present?
       campaign.update(total_leads: 1)
@@ -55,7 +57,6 @@ class CampaignLeadImportJob < ApplicationJob
         elapsed_time = Time.current - start_time
         average_time_per_lead = elapsed_time / progress_count
         estimated_remaining_time = average_time_per_lead * (total_leads - progress_count)
-        # CampaignProgressChannel.broadcast_to(campaign.user, { campaign_id: campaign.id, progress_count: progress_count, estimated_remaining_time:estimated_remaining_time })
         CampaignProgressChannel.broadcast_to(
         campaign.user,
         {
