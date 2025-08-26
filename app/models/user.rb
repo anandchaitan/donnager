@@ -24,7 +24,7 @@ class User < ApplicationRecord
         class_name: 'Subscription'
 
 
-  after_create :assign_free_plan
+  after_create :assign_free_plan, :create_company
 
   def current_credits
     active_subscription&.credits_remaining || 0
@@ -67,6 +67,10 @@ class User < ApplicationRecord
   end
 
   private
+
+  def create_company
+    Company.create!(user: self, personalization_count: 5)
+  end
 
   def assign_free_plan
     plan = Plan.find_by(name: "Free")

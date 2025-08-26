@@ -3,15 +3,12 @@ class Api::V1::CompaniesController < ApplicationController
   before_action :authorize_request
 
   def create
-    first_name = params[:company][:first_name]
-    last_name  = params[:company][:last_name]
-    if first_name.present? || last_name.present?
-      @current_user.update(first_name: first_name,last_name: last_name)
-    end
-      company = Company.new(company_params)
-      company.user = @current_user
-    assign_industry_to_company(company)
-  
+    company_params = params.require(:company).permit(:first_name, :last_name, :location, :name, :industry_id)
+    @current_user.update(first_name: company_params[:first_name], last_name: company_params[:last_name])
+    company = @current_user.company
+
+    company.assign_attributes(name: company_params[:name], location: company_params[:location], industry_id: company_params[:industry_id] )
+
     if company.save
       @current_user.update(is_onboarded: true)
       render json: { message: 'Company created successfully', company: CompanySerializer.new(company), status_code: 200 }, status: :created
@@ -69,19 +66,6 @@ class Api::V1::CompaniesController < ApplicationController
   end
   
   private
-
-  def assign_industry_to_company(company)
-    industry_data = params[:company][:industry_id]
-    
-    if industry_data.is_a?(Array)
-      industry_info = industry_data.first
-    
-      if industry_info.present? && industry_info["id"].blank? && industry_info["name"].present?
-        industry = Industry.find_or_create_by(name: industry_info["name"].strip.downcase.titleize)
-        company.industry_id = industry.id
-      end
-    end
-  end
 
   def company_params
     params.require(:company).permit(

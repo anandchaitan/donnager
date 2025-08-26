@@ -1,9 +1,8 @@
 class Company < ApplicationRecord
-  validates :name,:location,presence: true
-  # validates :personalization_count, presence: true, numericality: { only_integer: true, greater_than: 0, less_than: 7 }
+  validates :personalization_count, presence: true, numericality: { only_integer: true, greater_than: 0, less_than: 7 }
 
   belongs_to :user
-  belongs_to :industry
+  belongs_to :industry, optional: true
 
   belongs_to :personalization_tone, optional: true
   
@@ -16,17 +15,12 @@ class Company < ApplicationRecord
 
   has_many :personalization_limits, dependent: :destroy
 
-  after_create :create_default_priority_rankings
+  after_create :create_default_priority_rankings, :create_personalization_limits
 
 
   accepts_nested_attributes_for :personalization_limits, allow_destroy: true
   accepts_nested_attributes_for :companies_priority_rankings, allow_destroy: true
   private
-
-  def create_personalization_limits_and_default_priority_rankings
-    create_default_priority_rankings
-    create_personalization_limits
-  end
 
   def create_default_priority_rankings
     PriorityRanking.all.each do |priority_ranking|
@@ -34,6 +28,12 @@ class Company < ApplicationRecord
         priority_ranking: priority_ranking,
         weightage: 20
       )
+    end
+  end
+
+  def create_personalization_limits
+    %w[linkedin cold_email cold_email cold_email full_email].each do |type|
+      personalization_limits.create(message_type: type)
     end
   end
 
