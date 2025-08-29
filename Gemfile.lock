@@ -127,13 +127,13 @@ GEM
     drb (2.2.1)
     erubi (1.13.1)
     event_stream_parser (1.0.0)
-    faraday (2.13.0)
+    faraday (2.13.4)
       faraday-net_http (>= 2.0, < 3.5)
       json
       logger
-    faraday-multipart (1.1.0)
+    faraday-multipart (1.1.1)
       multipart-post (~> 2.0)
-    faraday-net_http (3.4.0)
+    faraday-net_http (3.4.1)
       net-http (>= 0.5.0)
     globalid (1.2.1)
       activesupport (>= 6.1)
@@ -152,7 +152,7 @@ GEM
       rdoc (>= 4.0.0)
       reline (>= 0.4.2)
     jmespath (1.6.2)
-    json (2.10.2)
+    json (2.13.2)
     jsonapi-renderer (0.2.2)
     jwt (2.10.1)
       base64
@@ -333,7 +333,7 @@ GEM
       rubocop-rails (>= 2.30)
     ruby-graphviz (1.2.5)
       rexml
-    ruby-openai (8.1.0)
+    ruby-openai (8.3.0)
       event_stream_parser (>= 0.3.0, < 2.0.0)
       faraday (>= 1)
       faraday-multipart (>= 1)
